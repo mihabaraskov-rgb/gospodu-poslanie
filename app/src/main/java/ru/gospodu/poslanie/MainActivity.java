@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(22), dp(18), dp(28));
+        root.setPadding(dp(18), dp(42), dp(18), dp(28));
         root.setBackgroundColor(c[0]);
         scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -253,7 +253,7 @@ public class MainActivity extends Activity {
         int[] c = palette();
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(22), dp(18), dp(12));
+        page.setPadding(dp(18), dp(42), dp(18), dp(12));
         page.setBackgroundColor(c[0]);
 
         TextView title = text("Настройки", 28, c[1]);
@@ -286,6 +286,10 @@ public class MainActivity extends Activity {
 
         Button prayersTab = makeButton("Молитвы", settingsSelected ? c[3] : c[5], settingsSelected ? c[4] : Color.WHITE);
         Button settingsTab = makeButton("Настройки", settingsSelected ? c[5] : c[3], settingsSelected ? Color.WHITE : c[4]);
+        prayersTab.setElevation(0f);
+        settingsTab.setElevation(0f);
+        prayersTab.setStateListAnimator(null);
+        settingsTab.setStateListAnimator(null);
         nav.addView(prayersTab, new LinearLayout.LayoutParams(0, -2, 1));
         LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(0, -2, 1);
         settingsLp.leftMargin = dp(8);
