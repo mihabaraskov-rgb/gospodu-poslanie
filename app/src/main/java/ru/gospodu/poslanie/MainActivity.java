@@ -246,8 +246,6 @@ public class MainActivity extends Activity {
 
         content = root;
         for (int i = 0; i < categories[language].length; i++) addCategory(i, c);
-        addSpecialThanks(c);
-
         page.addView(makeNavigation(false, c), new LinearLayout.LayoutParams(-1, -2));
         setContentView(page);
     }
@@ -310,6 +308,9 @@ public class MainActivity extends Activity {
         fontLp.topMargin = dp(12);
         page.addView(fontButton, fontLp);
         fontButton.setOnClickListener(v -> chooseFont());
+
+        content = page;
+        addSpecialThanks(c);
 
         page.addView(new android.view.View(this), new LinearLayout.LayoutParams(1, 0, 1));
         page.addView(makeNavigation(true, c), new LinearLayout.LayoutParams(-1, -2));
