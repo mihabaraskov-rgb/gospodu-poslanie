@@ -18,8 +18,10 @@ public class MainActivity extends Activity {
     private static final String PREFS = "prayerbook_settings";
     private static final String LANG_KEY = "language";
     private static final String THEME_KEY = "theme";
+    private static final String FONT_KEY = "font";
     private int language = 0;
     private int theme = 0;
+    private int font = 0;
     private LinearLayout content;
     private boolean[] expanded = new boolean[5];
 
@@ -28,6 +30,12 @@ public class MainActivity extends Activity {
     };
     private final String[] themeNames = {
         "Монастырская", "Тёмная"
+    };
+    private final String[] fontNames = {
+        "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
+    };
+    private final String[] fontFamilies = {
+        "serif", "sans-serif", "sans-serif-light", "sans-serif-condensed", "sans-serif-medium", "monospace"
     };
 
     private final String[][] categories = {
@@ -119,6 +127,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setTextColor(fg);
+        b.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
         b.setAllCaps(false);
         b.setBackground(shape(bg, 18, 0));
         b.setPadding(dp(12), dp(4), dp(12), dp(4));
@@ -145,6 +154,8 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = prefs.getInt(LANG_KEY, -1);
         theme = prefs.getInt(THEME_KEY, 0);
+        font = prefs.getInt(FONT_KEY, 0);
+        if (font < 0 || font >= fontNames.length) font = 0;
         if (theme < 0 || theme >= themeNames.length) {
             theme = 0;
             prefs.edit().putInt(THEME_KEY, theme).apply();
@@ -166,6 +177,19 @@ public class MainActivity extends Activity {
                 showMainScreen();
             })
             .setCancelable(!firstRun)
+            .show();
+    }
+
+    private void chooseFont() {
+        new AlertDialog.Builder(this)
+            .setTitle("Шрифт приложения")
+            .setSingleChoiceItems(fontNames, font, (dialog, which) -> {
+                font = which;
+                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(FONT_KEY, font).apply();
+                dialog.dismiss();
+                showSettingsScreen();
+            })
+            .setNegativeButton("Отмена", null)
             .show();
     }
 
@@ -201,12 +225,12 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         TextView title = text("Господу Посланіе", 30, c[1]);
-        title.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        title.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
-        greeting.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+        greeting.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
         greeting.setGravity(Gravity.CENTER);
         greeting.setPadding(dp(10), dp(10), dp(10), dp(14));
         root.addView(greeting);
@@ -230,7 +254,7 @@ public class MainActivity extends Activity {
         page.setBackgroundColor(c[0]);
 
         TextView title = text("Настройки", 28, c[1]);
-        title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        title.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
         page.addView(title);
 
@@ -239,6 +263,12 @@ public class MainActivity extends Activity {
         lp.topMargin = dp(20);
         page.addView(languageButton, lp);
         languageButton.setOnClickListener(v -> chooseLanguage(false));
+
+        Button fontButton = makeButton("Шрифт: " + fontNames[font] + "  ·  Изменить", c[3], c[4]);
+        LinearLayout.LayoutParams fontLp = new LinearLayout.LayoutParams(-1, -2);
+        fontLp.topMargin = dp(12);
+        page.addView(fontButton, fontLp);
+        fontButton.setOnClickListener(v -> chooseFont());
 
         page.addView(new android.view.View(this), new LinearLayout.LayoutParams(1, 0, 1));
         page.addView(makeNavigation(true, c), new LinearLayout.LayoutParams(-1, -2));
@@ -272,7 +302,7 @@ public class MainActivity extends Activity {
         content.addView(section, sp);
 
         TextView heading = text((expanded[index] ? "⌄  " : "›  ") + categories[language][index], 22, c[1]);
-        heading.setTypeface(Typeface.create("serif", Typeface.BOLD));
+        heading.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
         heading.setPadding(dp(2), dp(4), dp(2), dp(9));
         heading.setOnClickListener(v -> {
             expanded[index] = !expanded[index];
@@ -292,7 +322,7 @@ public class MainActivity extends Activity {
             section.addView(card, cp);
 
             TextView prayer = text(prayers[language][index][j], 18, c[4]);
-            prayer.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+            prayer.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
             prayer.setLineSpacing(dp(4), 1.0f);
             prayer.setIncludeFontPadding(false);
             card.addView(prayer);
