@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
     private int[] palette() {
         switch (theme) {
             case 1: return new int[]{0xFF17191B, 0xFFE8E1D2, 0xFFB7A58A, 0xFF25292D, 0xFFF4EBDD, 0xFFC5A66B, 0xFF34383B};
-            default: return new int[]{0xFFADB8A3, 0xFF1D3023, 0xFF344A34, 0xFFC3CCB9, 0xFF253328, 0xFF354D34, 0xFF52634A};
+            default: return new int[]{0xFF11180F, 0xFFE9E0C6, 0xFFC8C0A5, 0xFF45482E, 0xFFE7DFC2, 0xFFBDA66A, 0xFF343B29};
         }
     }
 
@@ -186,13 +186,13 @@ public class MainActivity extends Activity {
         scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
         page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
-        TextView title = text("Господу Посланіе", 28, c[1]);
-        title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        TextView title = text("Господу Посланіе", 30, c[1]);
+        title.setTypeface(Typeface.create("serif", Typeface.BOLD));
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
         TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
-        greeting.setTypeface(Typeface.SERIF);
+        greeting.setTypeface(Typeface.create("serif", Typeface.NORMAL));
         greeting.setGravity(Gravity.CENTER);
         greeting.setPadding(dp(10), dp(10), dp(10), dp(14));
         root.addView(greeting);
@@ -257,8 +257,8 @@ public class MainActivity extends Activity {
         sp.topMargin = dp(14);
         content.addView(section, sp);
 
-        TextView heading = text((expanded[index] ? "⌄  " : "›  ") + categories[language][index], 21, c[1]);
-        heading.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        TextView heading = text((expanded[index] ? "⌄  " : "›  ") + categories[language][index], 22, c[1]);
+        heading.setTypeface(Typeface.create("serif", Typeface.BOLD));
         heading.setPadding(dp(2), dp(4), dp(2), dp(9));
         heading.setOnClickListener(v -> {
             expanded[index] = !expanded[index];
@@ -277,9 +277,10 @@ public class MainActivity extends Activity {
             cp.bottomMargin = dp(9);
             section.addView(card, cp);
 
-            TextView prayer = text(prayers[language][index][j], 17, c[4]);
-            prayer.setTypeface(Typeface.SERIF);
-            prayer.setLineSpacing(dp(2), 1.0f);
+            TextView prayer = text(prayers[language][index][j], 18, c[4]);
+            prayer.setTypeface(Typeface.create("serif", Typeface.NORMAL));
+            prayer.setLineSpacing(dp(4), 1.0f);
+            prayer.setIncludeFontPadding(false);
             card.addView(prayer);
         }
     }
