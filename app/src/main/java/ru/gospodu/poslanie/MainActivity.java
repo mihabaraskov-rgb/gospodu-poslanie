@@ -120,6 +120,7 @@ public class MainActivity extends Activity {
         t.setText(value);
         t.setTextSize(size);
         t.setTextColor(color);
+        t.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
         return t;
     }
 
@@ -127,6 +128,7 @@ public class MainActivity extends Activity {
         Button b = new Button(this);
         b.setText(label);
         b.setTextColor(fg);
+        b.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
         b.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
         b.setAllCaps(false);
         b.setBackground(shape(bg, 18, 0));
