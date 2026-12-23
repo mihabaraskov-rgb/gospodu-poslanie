@@ -21,6 +21,7 @@ public class MainActivity extends Activity {
     private int language = 0;
     private int theme = 0;
     private LinearLayout content;
+    private boolean[] expanded = new boolean[5];
 
     private final String[] languageNames = {
         "Русский", "Дореформенный", "Старославянский", "Церковнославянский"
@@ -168,40 +169,84 @@ public class MainActivity extends Activity {
     }
 
     private void showMainScreen() {
+        showPrayerScreen();
+    }
+
+    private void showPrayerScreen() {
         int[] c = palette();
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setBackgroundColor(c[0]);
+
         ScrollView scroll = new ScrollView(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18), dp(22), dp(18), dp(28));
         root.setBackgroundColor(c[0]);
-        scroll.addView(root);
+        scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
+        page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
 
         TextView title = text("Господу Посланіе", 28, c[1]);
         title.setTypeface(Typeface.SERIF, Typeface.BOLD);
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
-        TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
+        TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
         greeting.setTypeface(Typeface.SERIF);
         greeting.setGravity(Gravity.CENTER);
         greeting.setPadding(dp(10), dp(10), dp(10), dp(14));
         root.addView(greeting);
 
-        LinearLayout controls = new LinearLayout(this);
-        controls.setOrientation(LinearLayout.VERTICAL);
-        Button languageButton = makeButton("Язык: " + languageNames[language] + "  ·  Изменить", c[3], c[4]);
-        languageButton.setOnClickListener(v -> chooseLanguage(false));
-        controls.addView(languageButton, new LinearLayout.LayoutParams(-1, -2));
         Button themeButton = makeButton("Тема: " + themeNames[theme] + "  ·  Изменить", c[3], c[4]);
-        LinearLayout.LayoutParams tp = new LinearLayout.LayoutParams(-1, -2);
-        tp.topMargin = dp(8);
-        controls.addView(themeButton, tp);
         themeButton.setOnClickListener(v -> chooseTheme());
-        root.addView(controls);
+        root.addView(themeButton, new LinearLayout.LayoutParams(-1, -2));
 
         content = root;
+        expanded = new boolean[5];
         for (int i = 0; i < categories[language].length; i++) addCategory(i, c);
-        setContentView(scroll);
+
+        page.addView(makeNavigation(false, c), new LinearLayout.LayoutParams(-1, -2));
+        setContentView(page);
+    }
+
+    private void showSettingsScreen() {
+        int[] c = palette();
+        LinearLayout page = new LinearLayout(this);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18), dp(22), dp(18), dp(12));
+        page.setBackgroundColor(c[0]);
+
+        TextView title = text("Настройки", 28, c[1]);
+        title.setTypeface(Typeface.SERIF, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        page.addView(title);
+
+        Button languageButton = makeButton("Язык молитв: " + languageNames[language] + "  ·  Изменить", c[3], c[4]);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(20);
+        page.addView(languageButton, lp);
+        languageButton.setOnClickListener(v -> chooseLanguage(false));
+
+        page.addView(new android.view.View(this), new LinearLayout.LayoutParams(1, 0, 1));
+        page.addView(makeNavigation(true, c), new LinearLayout.LayoutParams(-1, -2));
+        setContentView(page);
+    }
+
+    private LinearLayout makeNavigation(boolean settingsSelected, int[] c) {
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setPadding(dp(8), dp(8), dp(8), dp(8));
+        nav.setBackground(shape(c[3], 18, c[6]));
+
+        Button prayersTab = makeButton("Молитвы", settingsSelected ? c[3] : c[5], settingsSelected ? c[4] : Color.WHITE);
+        Button settingsTab = makeButton("Настройки", settingsSelected ? c[5] : c[3], settingsSelected ? Color.WHITE : c[4]);
+        nav.addView(prayersTab, new LinearLayout.LayoutParams(0, -2, 1));
+        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(0, -2, 1);
+        settingsLp.leftMargin = dp(8);
+        nav.addView(settingsTab, settingsLp);
+        prayersTab.setOnClickListener(v -> showPrayerScreen());
+        settingsTab.setOnClickListener(v -> showSettingsScreen());
+        return nav;
     }
 
     private void addCategory(int index, int[] c) {
@@ -210,18 +255,24 @@ public class MainActivity extends Activity {
         section.setPadding(dp(14), dp(12), dp(14), dp(5));
         section.setBackground(shape(c[3], 22, c[6]));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = dp(18);
+        sp.topMargin = dp(14);
         content.addView(section, sp);
 
-        TextView heading = text(categories[language][index], 21, c[1]);
+        TextView heading = text((expanded[index] ? "⌄  " : "›  ") + categories[language][index], 21, c[1]);
         heading.setTypeface(Typeface.SERIF, Typeface.BOLD);
-        heading.setPadding(dp(2), dp(2), dp(2), dp(9));
+        heading.setPadding(dp(2), dp(4), dp(2), dp(9));
+        heading.setOnClickListener(v -> {
+            expanded[index] = !expanded[index];
+            showPrayerScreen();
+        });
         section.addView(heading);
+
+        if (!expanded[index]) return;
 
         for (int j = 0; j < 2; j++) {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(13), dp(14), dp(10));
+            card.setPadding(dp(14), dp(13), dp(14), dp(13));
             card.setBackground(shape(c[0], 18, c[6]));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
             cp.bottomMargin = dp(9);
@@ -231,15 +282,6 @@ public class MainActivity extends Activity {
             prayer.setTypeface(Typeface.SERIF);
             prayer.setLineSpacing(dp(2), 1.0f);
             card.addView(prayer);
-
-            Button prayButton = makeButton("Вознести 🕯", c[5], Color.WHITE);
-            prayButton.setOnClickListener(v ->
-                Toast.makeText(MainActivity.this, "Молитва вознесена 🕯", Toast.LENGTH_SHORT).show()
-            );
-            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
-            bp.gravity = Gravity.END;
-            bp.topMargin = dp(7);
-            card.addView(prayButton, bp);
         }
     }
 }
