@@ -19,3 +19,15 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 }
+
+
+// Copy the uploaded repository icon into Android resources before compiling.
+tasks.register('copyAppIcon', Copy) {
+    from(rootProject.file('app_icon.png'))
+    into(layout.projectDirectory.dir('src/main/res/drawable'))
+    rename { 'app_icon.png' }
+}
+
+tasks.named('preBuild').configure {
+    dependsOn('copyAppIcon')
+}
