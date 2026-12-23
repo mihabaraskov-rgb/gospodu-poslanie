@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
     private int[] palette() {
         switch (theme) {
             case 1: return new int[]{0xFF17191B, 0xFFE8E1D2, 0xFFB7A58A, 0xFF25292D, 0xFFF4EBDD, 0xFFC5A66B, 0xFF34383B};
-            default: return new int[]{0xFFE5E8D8, 0xFF293F2D, 0xFF596F43, 0xFFF3F5E9, 0xFF303C2D, 0xFF71894B, 0xFF8B9A69};
+            default: return new int[]{0xFFD8DECE, 0xFF1F3525, 0xFF465A36, 0xFFE9EDE0, 0xFF293629, 0xFF536B3B, 0xFF687B50};
         }
     }
 
