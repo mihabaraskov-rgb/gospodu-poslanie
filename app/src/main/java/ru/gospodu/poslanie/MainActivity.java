@@ -89,8 +89,8 @@ public class MainActivity extends Activity {
 
     private int[] palette() {
         switch (theme) {
-            case 1: return new int[]{0xFF202329, 0xFFE8E1D2, 0xFFB7A58A, 0xFF303640, 0xFFF4EBDD, 0xFFC5A66B};
-            default: return new int[]{0xFFE9E6D8, 0xFF344638, 0xFF69765C, 0xFFF7F4E9, 0xFF394536, 0xFF8A7650};
+            case 1: return new int[]{0xFF17191B, 0xFFE8E1D2, 0xFFB7A58A, 0xFF25292D, 0xFFF4EBDD, 0xFFC5A66B, 0xFF34383B};
+            default: return new int[]{0xFFE5E8D8, 0xFF293F2D, 0xFF596F43, 0xFFF3F5E9, 0xFF303C2D, 0xFF71894B, 0xFF8B9A69};
         }
     }
 
@@ -208,7 +208,7 @@ public class MainActivity extends Activity {
         LinearLayout section = new LinearLayout(this);
         section.setOrientation(LinearLayout.VERTICAL);
         section.setPadding(dp(14), dp(12), dp(14), dp(5));
-        section.setBackground(shape(c[3], 22, c[2]));
+        section.setBackground(shape(c[3], 22, c[6]));
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
         sp.topMargin = dp(18);
         content.addView(section, sp);
@@ -222,7 +222,7 @@ public class MainActivity extends Activity {
             LinearLayout card = new LinearLayout(this);
             card.setOrientation(LinearLayout.VERTICAL);
             card.setPadding(dp(14), dp(13), dp(14), dp(10));
-            card.setBackground(shape(c[0], 18, c[2]));
+            card.setBackground(shape(c[0], 18, c[6]));
             LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
             cp.bottomMargin = dp(9);
             section.addView(card, cp);
