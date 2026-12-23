@@ -136,9 +136,10 @@ public class MainActivity extends Activity {
         return b;
     }
 
-    private void hideSystemNavigation() {
+    private void hideSystemBars() {
         getWindow().getDecorView().setSystemUiVisibility(
-            android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
             | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
         );
     }
@@ -146,13 +147,13 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemNavigation();
+        if (hasFocus) hideSystemBars();
     }
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        hideSystemNavigation();
+        hideSystemBars();
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = prefs.getInt(LANG_KEY, -1);
         theme = prefs.getInt(THEME_KEY, 0);
