@@ -24,6 +24,7 @@ public class MainActivity extends Activity {
     private int font = 0;
     private LinearLayout content;
     private boolean[] expanded = new boolean[5];
+    private boolean specialThanksExpanded = false;
 
     private final String[] languageNames = {
         "Русский", "Дореформенный", "Старославянский", "Церковнославянский"
@@ -245,9 +246,45 @@ public class MainActivity extends Activity {
 
         content = root;
         for (int i = 0; i < categories[language].length; i++) addCategory(i, c);
+        addSpecialThanks(c);
 
         page.addView(makeNavigation(false, c), new LinearLayout.LayoutParams(-1, -2));
         setContentView(page);
+    }
+
+    private void addSpecialThanks(int[] c) {
+        LinearLayout section = new LinearLayout(this);
+        section.setOrientation(LinearLayout.VERTICAL);
+        section.setPadding(dp(14), dp(12), dp(14), dp(10));
+        section.setBackground(shape(c[3], 22, c[6]));
+        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
+        sp.topMargin = dp(14);
+        content.addView(section, sp);
+
+        TextView heading = text((specialThanksExpanded ? "⌄  " : "›  ") + "Особая благодарность", 22, c[1]);
+        heading.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
+        heading.setPadding(dp(2), dp(4), dp(2), dp(9));
+        heading.setOnClickListener(v -> {
+            specialThanksExpanded = !specialThanksExpanded;
+            showPrayerScreen();
+        });
+        section.addView(heading);
+
+        if (!specialThanksExpanded) return;
+
+        TextView thanks = text(
+            "Кодеры: Чат жпт.\\n" +
+            "Главный еблан, который ничего не делал, кроме как выёбывался на Чат ЖПТ: Огрызок.\\n" +
+            "Далбаёбы, которые попали по блату:\\n" +
+            "Данил (Еблан)\\n" +
+            "Богдан (Особый экземпляр)\\n" +
+            "Игорь (Ишак)",
+            17, c[4]
+        );
+        thanks.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
+        thanks.setLineSpacing(dp(4), 1.0f);
+        thanks.setIncludeFontPadding(false);
+        section.addView(thanks);
     }
 
     private void showSettingsScreen() {
