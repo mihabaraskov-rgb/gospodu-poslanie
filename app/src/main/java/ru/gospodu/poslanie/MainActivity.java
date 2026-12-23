@@ -91,7 +91,7 @@ public class MainActivity extends Activity {
     private int[] palette() {
         switch (theme) {
             case 1: return new int[]{0xFF17191B, 0xFFE8E1D2, 0xFFB7A58A, 0xFF25292D, 0xFFF4EBDD, 0xFFC5A66B, 0xFF34383B};
-            default: return new int[]{0xFFD8DECE, 0xFF1F3525, 0xFF465A36, 0xFFE9EDE0, 0xFF293629, 0xFF536B3B, 0xFF687B50};
+            default: return new int[]{0xFFADB8A3, 0xFF1D3023, 0xFF344A34, 0xFFC3CCB9, 0xFF253328, 0xFF354D34, 0xFF52634A};
         }
     }
 
@@ -191,7 +191,7 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER);
         root.addView(title);
 
-        TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
+        TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
         greeting.setTypeface(Typeface.SERIF);
         greeting.setGravity(Gravity.CENTER);
         greeting.setPadding(dp(10), dp(10), dp(10), dp(14));
