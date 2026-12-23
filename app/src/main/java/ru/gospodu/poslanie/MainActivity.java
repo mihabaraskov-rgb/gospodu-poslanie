@@ -202,7 +202,6 @@ public class MainActivity extends Activity {
         root.addView(themeButton, new LinearLayout.LayoutParams(-1, -2));
 
         content = root;
-        expanded = new boolean[5];
         for (int i = 0; i < categories[language].length; i++) addCategory(i, c);
 
         page.addView(makeNavigation(false, c), new LinearLayout.LayoutParams(-1, -2));
