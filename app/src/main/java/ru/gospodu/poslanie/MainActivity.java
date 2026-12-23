@@ -217,6 +217,7 @@ public class MainActivity extends Activity {
         int[] c = palette();
         LinearLayout page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18), 0, dp(18), dp(12));
         page.setBackgroundColor(c[0]);
 
         ScrollView scroll = new ScrollView(this);
@@ -281,7 +282,7 @@ public class MainActivity extends Activity {
     private LinearLayout makeNavigation(boolean settingsSelected, int[] c) {
         LinearLayout nav = new LinearLayout(this);
         nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setPadding(dp(8), dp(8), dp(8), dp(8));
+        nav.setPadding(dp(8), dp(6), dp(8), dp(6));
         nav.setBackground(shape(c[3], 18, c[6]));
 
         Button prayersTab = makeButton("Молитвы", settingsSelected ? c[3] : c[5], settingsSelected ? c[4] : Color.WHITE);
@@ -290,8 +291,8 @@ public class MainActivity extends Activity {
         settingsTab.setElevation(0f);
         prayersTab.setStateListAnimator(null);
         settingsTab.setStateListAnimator(null);
-        nav.addView(prayersTab, new LinearLayout.LayoutParams(0, -2, 1));
-        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(0, -2, 1);
+        nav.addView(prayersTab, new LinearLayout.LayoutParams(0, dp(48), 1));
+        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(0, dp(48), 1);
         settingsLp.leftMargin = dp(8);
         nav.addView(settingsTab, settingsLp);
         prayersTab.setOnClickListener(v -> showPrayerScreen());
