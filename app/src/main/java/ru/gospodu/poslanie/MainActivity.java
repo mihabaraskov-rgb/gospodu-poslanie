@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         "Русский", "Дореформенный", "Старославянский", "Церковнославянский"
     };
     private final String[] themeNames = {
-        "Пергаментная", "Тёмная", "Ночная", "Монастырская"
+        "Монастырская", "Тёмная"
     };
 
     private final String[][] categories = {
@@ -90,9 +90,7 @@ public class MainActivity extends Activity {
     private int[] palette() {
         switch (theme) {
             case 1: return new int[]{0xFF202329, 0xFFE8E1D2, 0xFFB7A58A, 0xFF303640, 0xFFF4EBDD, 0xFFC5A66B};
-            case 2: return new int[]{0xFF111827, 0xFFE4EAF4, 0xFF9EABC2, 0xFF1D293B, 0xFFF0F4FA, 0xFF91A9D0};
-            case 3: return new int[]{0xFFE9E6D8, 0xFF344638, 0xFF69765C, 0xFFF7F4E9, 0xFF394536, 0xFF8A7650};
-            default: return new int[]{0xFFF5EFE2, 0xFF46533B, 0xFF88785C, 0xFFFFFCF5, 0xFF403A30, 0xFF9B7946};
+            default: return new int[]{0xFFE9E6D8, 0xFF344638, 0xFF69765C, 0xFFF7F4E9, 0xFF394536, 0xFF8A7650};
         }
     }
 
@@ -132,6 +130,10 @@ public class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = prefs.getInt(LANG_KEY, -1);
         theme = prefs.getInt(THEME_KEY, 0);
+        if (theme < 0 || theme >= themeNames.length) {
+            theme = 0;
+            prefs.edit().putInt(THEME_KEY, theme).apply();
+        }
         if (language < 0 || language >= languageNames.length) {
             chooseLanguage(true);
         } else {
