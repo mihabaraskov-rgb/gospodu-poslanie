@@ -37,6 +37,40 @@ public class MainActivity extends Activity {
     private final String appTitle = "Господу Посланіе";
     private Typeface glagoliticTypeface;
 
+    // Graphetic Unicode transliteration of the Old Church Slavonic Cyrillic reading.
+    // The source is a transcription of a Glagolitic manuscript, not a modern Russian text.
+    private String toGlagolitic(String input) {
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < input.length(); i++) {
+            char ch = Character.toLowerCase(input.charAt(i));
+            switch (ch) {
+                case 'а': out.append('ⰰ'); break; case 'б': out.append('ⰱ'); break;
+                case 'в': out.append('ⰲ'); break; case 'г': out.append('ⰳ'); break;
+                case 'д': out.append('ⰴ'); break; case 'е': case 'ѥ': out.append('ⰵ'); break;
+                case 'ж': out.append('ⰶ'); break; case 'з': out.append('ⰸ'); break;
+                case 'и': out.append('ⰺ'); break; case 'і': case 'ꙇ': out.append('ⰹ'); break;
+                case 'к': out.append('ⰽ'); break; case 'л': out.append('ⰾ'); break;
+                case 'м': out.append('ⰿ'); break; case 'н': out.append('ⱀ'); break;
+                case 'о': out.append('ⱁ'); break; case 'ѡ': out.append('ⱉ'); break;
+                case 'п': out.append('ⱂ'); break; case 'р': out.append('ⱃ'); break;
+                case 'с': out.append('ⱄ'); break; case 'т': out.append('ⱅ'); break;
+                case 'у': case 'ѹ': out.append('ⱆ'); break; case 'ф': out.append('ⱇ'); break;
+                case 'х': out.append('ⱈ'); break; case 'ц': out.append('ⱌ'); break;
+                case 'ч': out.append('ⱍ'); break; case 'ш': out.append('ⱎ'); break;
+                case 'щ': out.append('ⱋ'); break; case 'ъ': out.append('ⱏ'); break;
+                case 'ь': out.append('ⱐ'); break; case 'ы': out.append("ⱏⰺ"); break;
+                case 'ѣ': out.append('ⱑ'); break; case 'ѧ': out.append('ⱔ'); break;
+                case 'ѩ': out.append('ⱗ'); break; case 'ѫ': out.append('ⱘ'); break;
+                case 'ю': out.append('ⱓ'); break;
+                case 'я': out.append("ⰹⰰ"); break;
+                case 'й': out.append("ⰺ"); break;
+                case '҅': case '꙯': case '҆': break;
+                default: out.append(input.charAt(i)); break;
+            }
+        }
+        return out.toString();
+    }
+
     private Typeface glagoliticFont() {
         if (glagoliticTypeface == null) {
             try { glagoliticTypeface = Typeface.createFromAsset(getAssets(), "fonts/NotoSansGlagolitic-Regular.ttf"); }
@@ -64,15 +98,15 @@ public class MainActivity extends Activity {
          "Отмѣна", "Изберите языкъ молитвъ", "Цвѣтовая тема", "Шрифтъ приложенія",
          "Провѣренный текстъ для сего историческаго раздѣла пока не добавленъ.",
          "Источникъ", "Особая благодарность"},
-        {"Молитвослов", "Старославянская кириллица. Названия разделов даны по-русски; тексты публикуются только после сверки с памятниками.",
+        {"Молитвослов", "Старославянская кириллица. Внесён текст молитвы Господней по кириллическому списку Саввиной книги; остальные тексты добавляются после сверки.",
          "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
          "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
-         "Сверенный старославянский текст для этого раздела пока не внесён.",
+         "В этом разделе пока внесён один сверенный текст; остальные молитвы добавляются после проверки источников.",
          "Памятник", "Благодарности"},
-        {"Молитвослов", "Глаголическое письмо. Названия разделов даны по-русски; тексты должны соответствовать чтениям рукописей.",
+        {"Молитвослов", "Глаголическое письмо. Молитва Господня дана в современной глаголической транслитерации чтения Codex Zographensis; это не дипломатическое воспроизведение листа.",
          "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
          "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
-         "Глаголический текст будет добавлен после сверки с рукописью и проверки шрифта.",
+         "Внесена молитва Господня по чтению Codex Zographensis; отображение выполнено современной Unicode-транслитерацией.",
          "Рукопись", "Благодарности"},
         {"Молитвословъ", "Миръ вамъ! Да будутъ молитвы сія во славу Божію.",
          "Тема", "Изменити", "Наставленія", "Языкъ молитвъ", "Начертаніе", "Молитвы",
@@ -116,6 +150,13 @@ public class MainActivity extends Activity {
         prayerData[1].add(new Prayer("Молитва мытаря", "Боже, милостивъ буди мнѣ грѣшному.", "Евангеліе отъ Луки 18:13; дореформенная орфографическая передача."));
         prayerData[1].add(new Prayer("Царю Небесный", "Царю Небесный, Утѣшителю, Душе истины, Иже вездѣ сый и вся исполняяй, Сокровище благихъ и жизни Подателю, пріиди и вселися въ ны, и очисти ны отъ всякія скверны, и спаси, Блаже, души наша.", "Традиционный богослужебный текст; дореформенная орфографическая передача."));
 
+        // Old Church Slavonic: two distinct manuscript traditions, not later Church Slavonic.
+        prayerData[2].add(new Prayer("Отче нашь", 
+            "о꙯че нашь · и҅же е҅си на н꙯бсхъ · да с҅титъ сѧ и҅мѧ твое҅ · да придетъ ц҅рствие҅ твое҅ · да бѫдетъ волѣ твоѧ · ꙗко на н꙯бси и҅ земи · хлѣбъ нашъ наставъшаго дн҅е · даждъ намъ дьньсъ · и҅ о҅стави намъ длъгꙑ нашѧ · ꙗко и҅ мꙑ о҅ставлѣе҅мъ длъжъникомъ нашимъ · и҅ не вьведи насъ въ напасть · нъ и҅збави насъ о҅тъ неприꙗзни · ꙗко твое҅ е҅стъ ц҅рствие҅ · и҅ сила и҅ слава · вь вѣкꙑ · аминъ",
+            "Саввина книга, кириллический список, XI век; Мф. 6:9–13. Текст в нормализованной передаче."));
+        String zographCyr = "ѡче нашь · иже еси на небесехъ · да сѧтитъ сѧ имѧ твое · да придетъ царствие твое · да бѫдетъ волѣ твоѣ · ѣко на нѣси и на землѣ · хлѣбъ нашь настоѩштныи даждь намъ днесь · и отъпусти намъ длъгы нашѧ · ѣко и мы отъпуштаемъ длъжникомъ нашимъ · и не въведи насъ въ напасть · нъ избави ны отъ неприѣзни · ѣко твое естъ царствие · и сила и слава въ вѣкы вѣкомъ аминь";
+        prayerData[3].add(new Prayer("Ⱁⱅⱐⱍⰵ ⱀⰰⱎⱐ", toGlagolitic(zographCyr),
+            "Codex Zographensis, Мф. 6:9–13; чтение передано по опубликованной транскрипции. Глаголическая Unicode-транслитерация; не факсимиле."));
         String csSource = "Церковнославянский молитвенный текст; традиционная богослужебная редакция.";
         prayerData[4].add(new Prayer("Отче нашъ", "Отче нашъ, Иже еси на небесѣхъ, да святится имя Твое, да пріидетъ Царствіе Твое, да будетъ воля Твоя, яко на небеси и на земли. Хлѣбъ нашъ насущный даждь намъ днесь; и остави намъ долги наша, якоже и мы оставляемъ должникомъ нашимъ; и не введи насъ во искушеніе, но избави насъ отъ лукаваго.", csSource));
         prayerData[4].add(new Prayer("Молитва мытаря", "Боже, милостивъ буди мнѣ грѣшному.", "Лк. 18:13; церковнославянский текст."));
@@ -210,16 +251,6 @@ public class MainActivity extends Activity {
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setPadding(dp(2),dp(4),dp(2),dp(9));
         heading.setOnClickListener(v->{expanded[index]=!expanded[index];showPrayerScreen();}); section.addView(heading);
         if(!expanded[index]) return;
-        if(language==2 || language==3) {
-            TextView note=text(s(12),16,c[2]); note.setPadding(dp(4),dp(4),dp(4),dp(12)); section.addView(note);
-            if (language == 3) {
-                TextView fontNote = text("Образец знаков набран встроенным шрифтом Noto Sans Glagolitic. Это демонстрация письма, не молитвенный текст.", 13, c[2]);
-                fontNote.setPadding(dp(4), 0, dp(4), dp(8));
-                section.addView(fontNote);
-            }
-            TextView source=text(s(13)+": "+(language==3?"Евхологий Синайский (рукопись XI века); рубрики выше редакторские, не чтение рукописи":"Старославянские кириллические памятники; требуется сверка чтения"),13,c[2]);
-            section.addView(source); return;
-        }
         ArrayList<Prayer> list=prayerData[language];
         if(index >= list.size()) {
             section.addView(text(s(12),16,c[2]));
@@ -229,8 +260,9 @@ public class MainActivity extends Activity {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
-        TextView pt=text(p.title,17,c[1]); pt.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
-        TextView body=text(p.text,18,c[4]); body.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL));
+        TextView pt=text(p.title,17,c[1]); pt.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
+        TextView body=text(p.text,18,c[4]);
+        body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
     }
