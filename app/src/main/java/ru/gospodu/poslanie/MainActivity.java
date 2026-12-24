@@ -37,40 +37,6 @@ public class MainActivity extends Activity {
     private final String appTitle = "Господу Посланіе";
     private Typeface glagoliticTypeface;
 
-    // Graphetic Unicode transliteration of the Old Church Slavonic Cyrillic reading.
-    // The source is a transcription of a Glagolitic manuscript, not a modern Russian text.
-    private String toGlagolitic(String input) {
-        StringBuilder out = new StringBuilder();
-        for (int i = 0; i < input.length(); i++) {
-            char ch = Character.toLowerCase(input.charAt(i));
-            switch (ch) {
-                case 'а': out.append('ⰰ'); break; case 'б': out.append('ⰱ'); break;
-                case 'в': out.append('ⰲ'); break; case 'г': out.append('ⰳ'); break;
-                case 'д': out.append('ⰴ'); break; case 'е': case 'ѥ': out.append('ⰵ'); break;
-                case 'ж': out.append('ⰶ'); break; case 'з': case 'ꙁ': out.append('ⰸ'); break;
-                case 'и': out.append('ⰻ'); break; case 'і': out.append('ⰹ'); break; case 'ꙇ': out.append('ⰺ'); break;
-                case 'к': out.append('ⰽ'); break; case 'л': out.append('ⰾ'); break;
-                case 'м': out.append('ⰿ'); break; case 'н': out.append('ⱀ'); break;
-                case 'о': out.append('ⱁ'); break; case 'ѡ': out.append('ⱉ'); break;
-                case 'п': out.append('ⱂ'); break; case 'р': out.append('ⱃ'); break;
-                case 'с': out.append('ⱄ'); break; case 'т': out.append('ⱅ'); break;
-                case 'у': case 'ѹ': case 'ꙋ': out.append('ⱆ'); break; case 'ф': out.append('ⱇ'); break;
-                case 'х': out.append('ⱈ'); break; case 'ц': out.append('ⱌ'); break;
-                case 'ч': out.append('ⱍ'); break; case 'ш': out.append('ⱎ'); break;
-                case 'щ': out.append('ⱋ'); break; case 'ъ': out.append('ⱏ'); break;
-                case 'ь': out.append('ⱐ'); break; case 'ы': case 'ꙑ': out.append("ⱏⰺ"); break;
-                case 'ѣ': out.append('ⱑ'); break; case 'ѧ': out.append('ⱔ'); break;
-                case 'ѩ': out.append('ⱗ'); break; case 'ѫ': out.append('ⱘ'); break;
-                case 'ю': out.append('ⱓ'); break;
-                case 'я': case 'ꙗ': out.append("ⰹⰰ"); break;
-                case 'й': out.append("ⰺ"); break;
-                case '҅': case '҆': case '҄': case '꙯': break;
-                default: out.append(input.charAt(i)); break;
-            }
-        }
-        return out.toString();
-    }
-
     private Typeface glagoliticFont() {
         if (glagoliticTypeface == null) {
             try { glagoliticTypeface = Typeface.createFromAsset(getAssets(), "fonts/NotoSansGlagolitic-Regular.ttf"); }
@@ -154,9 +120,15 @@ public class MainActivity extends Activity {
         prayerData[2].add(new Prayer("Отче нашь", 
             "о꙯че нашь · и҅же е҅си на н꙯бсхъ · да с҅титъ сѧ и҅мѧ твое҅ · да придетъ ц҅рствие҅ твое҅ · да бѫдетъ волѣ твоꙗ · ꙗко на н꙯бси и҅ земи · хлѣбъ нашъ наставъшаго дн҅е · даждъ намъ дьньсъ · и҅ о҅стави намъ длъгꙑ нашѧ · ꙗко и҅ мꙑ о҅ставлѣе҅мъ длъжъникомъ нашимъ · и҅ не вьведи насъ въ напасть · нъ и҅збави насъ о҅тъ неприꙗзни · ꙗко твое҅ е҅стъ ц҅рствие҅ · и҅ сила и҅ слава · вь вѣкꙑ · аминъ",
             "Саввина книга, кириллический список, XI век; Мф. 6:9–13. Нормализованная передача; орфография требует построчной сверки с изданием В. Щепкина (1903)."));
-        String zographCyr = "ѡче нашь · иже еси на небесехъ · да святитъ сѧ имѧ твое · да придетъ царствие твое · да бѫдетъ волѣ твоѣ · ѣко на небеси и на земли · хлѣбъ нашь настоѩштꙑи даждь намъ днесь · и отъпусти намъ дльгꙑ нашѧ · ѣко и мы отъпꙋштаемъ дльжьникомъ нашимъ · и не въведи насъ въ напасть · нъ избави нꙑ отъ неприѣзни · ѣко твое естъ царствие · и сила и слава въ вѣкꙑ вѣкомъ аминь";
-        prayerData[3].add(new Prayer(toGlagolitic("ѡче нашь"), toGlagolitic(zographCyr),
-            "Codex Zographensis, Мф. 6:9–13; текст пока передан редакторской графемной транслитерацией кириллического чтения. Это не дипломатическая транскрипция глаголического списка."));
+        String zographGlagolitic =
+            "Ⱉ҃ⱍⰵ ⱀⰰⱎⱐ · ⰺ҅ⰶⰵ ⰵⱄⰻ ⱀⰰ ⱀⰵⰱⰵⱄⰵⱈⱏ · ⰴⰰ ⱄ҃ⱅⰻⱅⱏ ⱄⱔ ⰺ҅ⰿⱔ ⱅⰲⱁⰵ · " +
+            "ⰴⰰ ⱂⱃⰻⰴⰵⱅⱏ ⱌ҃ⱃⱄⱅⰲⰻⰵ ⱅⰲⱁⰵ · ⰴⰰ ⰱⱘⰴⰵⱅⱏ ⰲⱁⰾ҅ⱑ ⱅⰲⱁⱑ · ⱑⰽⱁ ⱀⰰ ⱀ҃ⱄⰻ ⰺ ⱀⰰ ⰸⰵⰿⰾ҅ⰻ · " +
+            "ⱈⰾⱑⰱⱏ ⱀⰰⱎⱐ ⱀⰰⱄⱅⱁⱗⱎⱅ[ⱐⱀⱏⰻⰻ] ⰴⰰⰶⰴⱐ ⱀⰰⰿⱏ ⰴⱀⰵⱄⱐ · " +
+            "ⰺ҅ ⱁⱅⱏⱂⱆⱄⱅⰻ ⱀⰰⰿⱏ ⰴⰾⱐⰳⱏⰹ ⱀⰰⱎⱔ · ⱑⰽⱁ ⰺ҅ ⰿⱏⰹ ⱁⱅⱏⱂⱆⱎⱅⰰⰵⰿⱏ ⰴⰾⱐⰶⱐⱀⰻⰽⱁⰿⱏ ⱀⰰⱎⰻⰿⱏ · " +
+            "ⰺ҅ ⱀⰵ ⰲⱏⰲⰵⰴⰻ ⱀⰰⱄⱏ ⰲⱏ ⱀⰰⱂⰰⱄⱅⱐ · ⱀⱏ ⰺ҅ⰸⰱⰰⰲⰻ ⱀⱏⰹ ⱁⱅⱏ ⱀⰵⱂⱃⰻⱑⰸⱀⰻ · " +
+            "ⱑⰽⱁ ⱅⰲⱁⰵ ⰵⱄⱅⱏ ⱌ҃ⱃⱄⱅⰲⰻⰵ · ⰺ҅ ⱄⰻⰾⰰ ⰺ҅ ⱄ҃ⰾⰰⰲⱏ ⰲⱑⰽ ⰲⱑⰽⱁⰿⱏ · ⰰⰿⰻⱀⱐ";
+        prayerData[3].add(new Prayer("Ⱉ҃ⱍⰵ ⱀⰰⱎⱐ", zographGlagolitic,
+            "Codex Zographensis, Евангелие от Матфея 6:9–13, листы 8v–9r. Прямая Unicode-передача глаголического текста по дипломатическому электронному изданию Софийского университета; квадратные скобки обозначают восстановление повреждённого/неразборчивого места."));
         String csSource = "Церковнославянский молитвенный текст; традиционная богослужебная редакция.";
         prayerData[4].add(new Prayer("Отче нашъ", "Отче нашъ, Иже еси на небесѣхъ, да святится имя Твое, да пріидетъ Царствіе Твое, да будетъ воля Твоя, яко на небеси и на земли. Хлѣбъ нашъ насущный даждь намъ днесь; и остави намъ долги наша, якоже и мы оставляемъ должникомъ нашимъ; и не введи насъ во искушеніе, но избави насъ отъ лукаваго.", csSource));
         prayerData[4].add(new Prayer("Молитва мытаря", "Боже, милостивъ буди мнѣ грѣшному.", "Лк. 18:13; церковнославянский текст."));
