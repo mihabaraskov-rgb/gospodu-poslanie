@@ -35,6 +35,15 @@ public class MainActivity extends Activity {
     // Theme names and the app brand are product UI, not historical source text.
     private final String[] themeNames = {"Монастырская", "Тёмная"};
     private final String appTitle = "Господу Посланіе";
+    private Typeface glagoliticTypeface;
+
+    private Typeface glagoliticFont() {
+        if (glagoliticTypeface == null) {
+            try { glagoliticTypeface = Typeface.createFromAsset(getAssets(), "fonts/NotoSansGlagolitic-Regular.ttf"); }
+            catch (RuntimeException ignored) { glagoliticTypeface = Typeface.DEFAULT; }
+        }
+        return glagoliticTypeface;
+    }
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
@@ -179,6 +188,13 @@ public class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER); root.addView(title);
         TextView greeting=text(s(1),16,c[2]); greeting.setGravity(Gravity.CENTER);
         greeting.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL)); greeting.setPadding(dp(10),dp(10),dp(10),dp(14)); root.addView(greeting);
+        if (language == 3) {
+            TextView glyphSample = text("Ⰰ Ⰱ Ⰲ Ⰳ Ⰴ Ⰵ Ⰶ Ⰷ Ⰸ Ⰹ Ⰺ Ⰻ", 24, c[1]);
+            glyphSample.setGravity(Gravity.CENTER);
+            glyphSample.setTypeface(glagoliticFont());
+            glyphSample.setPadding(0, 0, 0, dp(12));
+            root.addView(glyphSample);
+        }
         Button themeButton=makeButton(s(2)+": "+themeNames[theme]+"  ·  "+s(3),c[3],c[4]);
         themeButton.setOnClickListener(v->chooseTheme()); root.addView(themeButton,new LinearLayout.LayoutParams(-1,-2));
         content=root;
@@ -196,6 +212,12 @@ public class MainActivity extends Activity {
         if(!expanded[index]) return;
         if(language==2 || language==3) {
             TextView note=text(s(12),16,c[2]); note.setPadding(dp(4),dp(4),dp(4),dp(12)); section.addView(note);
+            if (language == 3) {
+                TextView fontNote = text("Образец знаков набран встроенным шрифтом Noto Sans Glagolitic. Это демонстрация письма, не молитвенный текст.", 13, c[2]);
+                fontNote.setTypeface(glagoliticFont());
+                fontNote.setPadding(dp(4), 0, dp(4), dp(8));
+                section.addView(fontNote);
+            }
             TextView source=text(s(13)+": "+(language==3?"Евхологий Синайский (рукопись XI века); рубрики выше редакторские, не чтение рукописи":"Старославянские кириллические памятники; требуется сверка чтения"),13,c[2]);
             section.addView(source); return;
         }
