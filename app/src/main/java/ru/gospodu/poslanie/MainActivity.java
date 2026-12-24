@@ -295,21 +295,20 @@ public class MainActivity extends Activity {
     private void animatePrayerCardsRecursive(android.view.ViewGroup parent, int[] order) {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
-            if (("prayer_card_"+animatingCategoryIndex).equals(v.getTag())) {
-                final View card=v;
-                int w=card.getWidth(), h=card.getHeight();
-                if (w<=0 || h<=0) continue;
-                card.setClipBounds(new Rect(0,0,w,0));
-                ValueAnimator reveal=ValueAnimator.ofInt(0,h);
-                reveal.setDuration(460);
-                reveal.setStartDelay(order[0]++ * 35L);
+            if (("prayer_section_"+animatingCategoryIndex).equals(v.getTag())) {
+                final View section=v;
+                int w=section.getWidth(), h=section.getHeight();
+                View header=section.getChildAt(0);
+                int headerBottom=header==null?0:header.getBottom();
+                if (w<=0 || h<=headerBottom) continue;
+                section.setClipBounds(new Rect(0,0,w,headerBottom));
+                ValueAnimator reveal=ValueAnimator.ofInt(headerBottom,h);
+                reveal.setDuration(440);
+                reveal.setStartDelay(order[0]++ * 25L);
                 reveal.setInterpolator(new PathInterpolator(0.22f,0.68f,0.18f,1f));
-                reveal.addUpdateListener(a->{
-                    int bottom=(int)a.getAnimatedValue();
-                    card.setClipBounds(new Rect(0,0,w,bottom));
-                });
+                reveal.addUpdateListener(a->section.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
                 reveal.addListener(new android.animation.AnimatorListenerAdapter(){
-                    @Override public void onAnimationEnd(android.animation.Animator animation){card.setClipBounds(null);}
+                    @Override public void onAnimationEnd(android.animation.Animator animation){section.setClipBounds(null);}
                 });
                 reveal.start();
             } else if (v instanceof android.view.ViewGroup) {
@@ -331,6 +330,7 @@ public class MainActivity extends Activity {
         section.setPadding(dp(14),dp(12),dp(14),dp(5)); section.setBackground(shape(c[3],22,c[6]));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
         section.setPadding(0,0,0,0);
+        section.setTag("prayer_section_"+index);
         section.setBackground(shape(c[3],18,c[6]));
         LinearLayout heading = new LinearLayout(this);
         heading.setGravity(Gravity.CENTER_VERTICAL);
