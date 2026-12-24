@@ -12,366 +12,240 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
-import android.widget.Toast;
+
+import java.util.ArrayList;
 
 public class MainActivity extends Activity {
     private static final String PREFS = "prayerbook_settings";
     private static final String LANG_KEY = "language";
     private static final String THEME_KEY = "theme";
     private static final String FONT_KEY = "font";
-    private int language = 0;
-    private int theme = 0;
-    private int font = 0;
+
+    // 0 Russian, 1 pre-reform Russian, 2 Old Church Slavonic Cyrillic,
+    // 3 Old Church Slavonic Glagolitic, 4 Church Slavonic.
+    private int language = 0, theme = 0, font = 0;
     private LinearLayout content;
-    private boolean[] expanded = new boolean[5];
+    private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
 
     private final String[] languageNames = {
-        "Русский", "Дореформенный", "Старославянский", "Церковнославянский"
+        "Русский", "Дореформенный русский", "Старославянский — кириллица",
+        "Старославянский — глаголица", "Церковнославянский"
     };
-    private final String[] themeNames = {
-        "Монастырская", "Тёмная"
-    };
+    private final String[] themeNames = {"Монастырская", "Тёмная"};
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
     private final String[] fontFamilies = {
-        "serif", "sans-serif", "sans-serif-light", "sans-serif-condensed", "sans-serif-medium", "monospace"
+        "serif", "sans-serif", "sans-serif-light", "sans-serif-condensed",
+        "sans-serif-medium", "monospace"
+    };
+
+    // UI labels are localized independently of the historical language of prayer texts.
+    private final String[][] ui = {
+        {"Молитвослов", "Мир вам! Здесь собраны молитвы из традиционных молитвенных текстов.",
+         "Тема", "Изменить", "Настройки", "Язык молитв", "Шрифт", "Молитвы",
+         "Отмена", "Выберите язык молитв", "Цветовая тема", "Шрифт приложения",
+         "Проверенный текст для этого исторического раздела пока не добавлен.",
+         "Источник", "Особая благодарность"},
+        {"Молитвословъ", "Миръ вамъ! Здѣсь собраны молитвы изъ традиціонныхъ молитвенныхъ текстовъ.",
+         "Тема", "Измѣнить", "Настройки", "Языкъ молитвъ", "Шрифтъ", "Молитвы",
+         "Отмѣна", "Изберите языкъ молитвъ", "Цвѣтовая тема", "Шрифтъ приложенія",
+         "Провѣренный текстъ для сего историческаго раздѣла пока не добавленъ.",
+         "Источникъ", "Особая благодарность"},
+        {"Молитвослов", "Раздел старославянских текстов. Публикуются только сверенные памятники.",
+         "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
+         "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
+         "Сверенный старославянский текст для этого раздела пока не внесён.",
+         "Памятник", "Благодарности"},
+        {"Молитвослов", "Глаголический раздел. Тексты должны соответствовать чтениям рукописей.",
+         "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
+         "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
+         "Глаголический текст будет добавлен после сверки с рукописью и проверки шрифта.",
+         "Рукопись", "Благодарности"},
+        {"Молитвословъ", "Миръ вамъ! Да будутъ молитвы сія во славу Божію.",
+         "Тема", "Изменити", "Наставленія", "Языкъ молитвъ", "Начертаніе", "Молитвы",
+         "Отмѣна", "Изберите языкъ молитвъ", "Цвѣтовая тема", "Начертаніе приложенія",
+         "Провѣренный текстъ для сего раздѣла пока не внесенъ.",
+         "Источникъ", "Особая благодарность"}
     };
 
     private final String[][] categories = {
-        {"Утренние молитвы", "Молитвы на день", "О близких", "В трудный час", "Вечерние молитвы"},
-        {"Утреннія молитвы", "Молитвы на день", "О ближнихъ", "Въ трудный часъ", "Вечернія молитвы"},
-        {"Молитвы заутра", "Молитвы дне", "О ближних", "В час напасти", "Молитвы вечера"},
-        {"Молитвы утренния", "Молитвы дневныя", "О ближних", "В час скорби", "Молитвы вечерния"}
+        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
+         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
+         "Иисусова молитва", "Молитвы перед трапезой"},
+        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
+         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
+         "Иисусова молитва", "Молитвы перед трапезой"},
+        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
+         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
+         "Иисусова молитва", "Молитвы перед трапезой"},
+        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
+         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
+         "Иисусова молитва", "Молитвы перед трапезой"},
+        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
+         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
+         "Иисусова молитва", "Молитвы перед трапезой"}
     };
 
-    private final String[][][] prayers = {
-        {
-            {"Господи, благодарю Тебя за новый день. Направь мои мысли и поступки к добру, даруй мир сердцу и мудрость во всём.",
-             "Господи, благослови начало моего дня. Помоги мне быть внимательным, терпеливым и благодарным."},
-            {"Господи, будь со мною во всех делах сегодняшних. Сохрани от ошибок и научи поступать по совести.",
-             "Отче Небесный, даруй силы для добрых трудов и мирное сердце среди забот."},
-            {"Господи, храни моих родных и друзей. Даруй им здравие, утешение и Свою благую помощь.",
-             "Милосердный Боже, благослови тех, кого я люблю. Научи меня заботиться о них с любовью и терпением."},
-            {"Господи, когда мне трудно, укрепи моё сердце. Помоги не терять надежды и увидеть верный путь.",
-             "Боже милостивый, даруй мне спокойствие, рассудительность и силы пройти через испытание."},
-            {"Господи, благодарю Тебя за всё пережитое сегодня. Прости мои ошибки и даруй тихий, мирный сон.",
-             "В руки Твои предаю этот день и наступающую ночь. Сохрани меня и всех моих близких."}
-        },
-        {
-            {"Господи, благодарю Тебя за новый день. Направь мои мысли и поступки к добру, даруй миръ сердцу и мудрость во всёмъ.",
-             "Господи, благослови начало моего дня. Помоги мнѣ быть внимательнымъ, терпѣливымъ и благодарнымъ."},
-            {"Господи, будь со мною во всѣхъ дѣлахъ сегодняшнихъ. Сохрани отъ ошибокъ и научи поступать по совѣсти.",
-             "Отче Небесный, даруй силы для добрыхъ трудовъ и мирное сердце среди заботъ."},
-            {"Господи, храни моихъ родныхъ и друзей. Даруй имъ здравіе, утѣшеніе и Свою благую помощь.",
-             "Милосердный Боже, благослови тѣхъ, кого я люблю. Научи меня заботиться о нихъ съ любовію и терпѣніемъ."},
-            {"Господи, когда мнѣ трудно, укрѣпи моё сердце. Помоги не терять надежды и узрѣть вѣрный путь.",
-             "Боже милостивый, даруй мнѣ спокойствіе, разсудительность и силы пройти черезъ испытаніе."},
-            {"Господи, благодарю Тебя за всё пережитое сегодня. Прости мои ошибки и даруй тихій, мирный сонъ.",
-             "Въ руки Твои предаю сей день и наступающую ночь. Сохрани меня и всѣхъ моихъ близкихъ."}
-        },
-        {
-            {"Господи, благодарю Тя за день сей. Настави мя на путь добра и сохрани сердце мое в мире.",
-             "Господи, благослови начало дня моего; даруй ми разум чист и помысл благ."},
-            {"Господи, буди со мною во всех делех моих. Научи мя творити добро и поступати по правде.",
-             "Отче Небесный, подаждь ми силы на труды благия и терпение во всяком деле."},
-            {"Господи, помози родным моим и ближним. Даруй им мир, здравие и милость Твою.",
-             "Боже благий, благослови любящих мя и научи мя заботитися о них."},
-            {"Господи, в час труден укрепи мя. Не остави мя без надежды и покажи путь правый.",
-             "Боже милостивый, даруй ми тишину душевную, мудрость и терпение."},
-            {"Благодарю Тя, Господи, за вся благая дне сего. Прости прегрешения моя и даруй мирный сон.",
-             "В руце Твои предаю вечер сей и нощь грядущую. Сохрани мя и ближних моих."}
-        },
-        {
-            {"Господи Вседержителю, благодарю Тя за дарование дне сего. Настави мя на путь благий и укрепи в делании добра.",
-             "Благослови, Господи, начало дня моего; даруй ми сердце мирно, помышления чистыя и разумение."},
-            {"Господи, пребуди со мною во всех делех моих. Сохрани мя от неправды и настави творити волю Твою.",
-             "Отче Небесный, подаждь ми силы на труды благия и терпение во всяком деле."},
-            {"Господи милостивый, помяни сродники моя и други. Даруй им здравие, мир и Твою благую помощь.",
-             "Боже благий, благослови любящих мя и научи мя служити им любовию и смирением."},
-            {"Господи, в скорби моей укрепи мя. Не остави сердца моего без надежды и укажи путь правый.",
-             "Боже милосердый, даруй ми тишину душевную, мудрость и терпение в испытании."},
-            {"Благодарю Тя, Господи, за вся благая и трудная дне сего. Прости согрешения моя и даруй мирный сон.",
-             "В руце Твои предаю вечер сей и нощь грядущую. Сохрани мя и ближних моих."}
+    private static class Prayer {
+        String title, text, source;
+        Prayer(String title, String text, String source) {
+            this.title = title; this.text = text; this.source = source;
         }
-    };
+    }
+
+    private final ArrayList<Prayer>[] prayerData = new ArrayList[5];
+
+    private void preparePrayerData() {
+        for (int i = 0; i < 5; i++) prayerData[i] = new ArrayList<>();
+        String source = "Традиционный православный молитвослов; текст сверяется с дореволюционными изданиями.";
+        prayerData[0].add(new Prayer("Отче наш", "Отче наш, сущий на небесах! да святится имя Твоё; да приидет Царствие Твоё; да будет воля Твоя и на земле, как на небе. Хлеб наш насущный дай нам на сей день; и прости нам долги наши, как и мы прощаем должникам нашим; и не введи нас в искушение, но избавь нас от лукавого. Ибо Твоё есть Царство и сила и слава во веки. Аминь.", source));
+        prayerData[0].add(new Prayer("Молитва мытаря", "Боже, будь милостив ко мне, грешному.", "Евангелие от Луки 18:13."));
+        prayerData[0].add(new Prayer("Молитва Святому Духу", "Царю Небесный, Утешителю, Душе истины, везде сый и вся исполняяй, Сокровище благих и жизни Подателю, прииди и вселися в ны, и очисти ны от всякия скверны, и спаси, Блаже, души наша.", "Православное молитвенное последование; традиционный богослужебный текст."));
+        prayerData[0].add(new Prayer("Трисвятое", "Святый Боже, Святый Крепкий, Святый Безсмертный, помилуй нас. (Трижды.)", "Православное молитвенное последование."));
+        prayerData[0].add(new Prayer("Псалом 50", "Помилуй мя, Боже, по велицей милости Твоей, и по множеству щедрот Твоих очисти беззаконие мое. Наипаче омый мя от беззакония моего, и от греха моего очисти мя.", "Псалом 50 (51), начало; церковнославянская богослужебная редакция."));
+        prayerData[0].add(new Prayer("Символ веры", "Верую во единаго Бога Отца, Вседержителя, Творца небу и земли, видимым же всем и невидимым. И во единаго Господа Иисуса Христа, Сына Божия, Единороднаго, Иже от Отца рожденнаго прежде всех век; Света от Света, Бога истинна от Бога истинна, рожденна, несотворенна, единосущна Отцу, Имже вся быша.", "Никео-Цареградский Символ веры; начало."));
+        prayerData[0].add(new Prayer("Богородице Дево", "Богородице Дево, радуйся, Благодатная Марие, Господь с Тобою; благословенна Ты в женах и благословен плод чрева Твоего, яко Спаса родила еси душ наших.", "Православное молитвенное последование."));
+        prayerData[0].add(new Prayer("Иисусова молитва", "Господи Иисусе Христе, Сыне Божий, помилуй мя, грешного.", "Традиционная Иисусова молитва."));
+        prayerData[0].add(new Prayer("Перед вкушением пищи", "Очи всех на Тя, Господи, уповают, и Ты даеши им пищу во благовремении; отверзаеши Ты щедрую руку Твою и исполняеши всякое животно благоволения.", "Псалом 144:15–16, церковнославянская редакция."));
+
+        prayerData[1].add(new Prayer("Отче нашъ", "Отче нашъ, сущій на небесѣхъ! да святится имя Твое; да пріидетъ Царствіе Твое; да будетъ воля Твоя и на земли, яко на небеси. Хлѣбъ нашъ насущный даждь намъ днесь; и остави намъ долги наша, якоже и мы оставляемъ должникомъ нашимъ; и не введи насъ во искушеніе, но избави насъ отъ лукаваго. Аминь.", "Дореформенная орфографическая передача традиционного текста; требует сверки с конкретным изданием."));
+        prayerData[1].add(new Prayer("Молитва мытаря", "Боже, милостивъ буди мнѣ грѣшному.", "Евангеліе отъ Луки 18:13; дореформенная орфографическая передача."));
+        prayerData[1].add(new Prayer("Царю Небесный", "Царю Небесный, Утѣшителю, Душе истины, Иже вездѣ сый и вся исполняяй, Сокровище благихъ и жизни Подателю, пріиди и вселися въ ны, и очисти ны отъ всякія скверны, и спаси, Блаже, души наша.", "Традиционный богослужебный текст; дореформенная орфографическая передача."));
+
+        String csSource = "Церковнославянский молитвенный текст; традиционная богослужебная редакция.";
+        prayerData[4].add(new Prayer("Отче нашъ", "Отче нашъ, Иже еси на небесѣхъ, да святится имя Твое, да пріидетъ Царствіе Твое, да будетъ воля Твоя, яко на небеси и на земли. Хлѣбъ нашъ насущный даждь намъ днесь; и остави намъ долги наша, якоже и мы оставляемъ должникомъ нашимъ; и не введи насъ во искушеніе, но избави насъ отъ лукаваго.", csSource));
+        prayerData[4].add(new Prayer("Молитва мытаря", "Боже, милостивъ буди мнѣ грѣшному.", "Лк. 18:13; церковнославянский текст."));
+        prayerData[4].add(new Prayer("Царю Небесный", "Царю Небесный, Утѣшителю, Душе истины, Иже вездѣ сый и вся исполняяй, Сокровище благихъ и жизни Подателю, пріиди и вселися въ ны, и очисти ны отъ всякія скверны, и спаси, Блаже, души наша.", csSource));
+        prayerData[4].add(new Prayer("Трисвятое", "Святый Боже, Святый Крѣпкій, Святый Безсмертный, помилуй насъ. (Трижды.)", csSource));
+        prayerData[4].add(new Prayer("Богородице Дѣво", "Богородице Дѣво, радуйся, Благодатная Маріе, Господь съ Тобою: благословена Ты въ женахъ, и благословенъ плодъ чрева Твоего, яко Спаса родила еси душъ нашихъ.", csSource));
+    }
 
     private int[] palette() {
-        switch (theme) {
-            case 1: return new int[]{0xFF17191B, 0xFFE8E1D2, 0xFFB7A58A, 0xFF25292D, 0xFFF4EBDD, 0xFFC5A66B, 0xFF34383B};
-            default: return new int[]{0xFF11180F, 0xFFE9E0C6, 0xFFC8C0A5, 0xFF45482E, 0xFFE7DFC2, 0xFFBDA66A, 0xFF343B29};
-        }
+        if (theme == 1) return new int[]{0xFF17191B,0xFFE8E1D2,0xFFB7A58A,0xFF25292D,0xFFF4EBDD,0xFFC5A66B,0xFF34383B};
+        return new int[]{0xFF11180F,0xFFE9E0C6,0xFFC8C0A5,0xFF45482E,0xFFE7DFC2,0xFFBDA66A,0xFF343B29};
     }
-
-    private int dp(float value) {
-        return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+    private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
+    private GradientDrawable shape(int color, int radius, int stroke) {
+        GradientDrawable d = new GradientDrawable(); d.setColor(color); d.setCornerRadius(dp(radius));
+        if (stroke != 0) d.setStroke(dp(1), stroke); return d;
     }
-
-    private GradientDrawable shape(int color, int radius, int strokeColor) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(color);
-        d.setCornerRadius(dp(radius));
-        if (strokeColor != 0) d.setStroke(dp(1), strokeColor);
-        return d;
-    }
-
     private TextView text(String value, int size, int color) {
-        TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
-        t.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
-        return t;
+        TextView t = new TextView(this); t.setText(value); t.setTextSize(size); t.setTextColor(color);
+        t.setShadowLayer(0,0,0,Color.TRANSPARENT); return t;
     }
-
     private Button makeButton(String label, int bg, int fg) {
-        Button b = new Button(this);
-        b.setText(label);
-        b.setTextColor(fg);
-        b.setShadowLayer(0, 0, 0, Color.TRANSPARENT);
-        b.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
-        b.setAllCaps(false);
-        b.setBackground(shape(bg, 18, 0));
-        b.setPadding(dp(12), dp(4), dp(12), dp(4));
-        return b;
+        Button b = new Button(this); b.setText(label); b.setTextColor(fg);
+        b.setShadowLayer(0,0,0,Color.TRANSPARENT); b.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL));
+        b.setAllCaps(false); b.setBackground(shape(bg,18,0)); b.setPadding(dp(12),dp(4),dp(12),dp(4)); return b;
     }
-
     private void hideSystemBars() {
-        getWindow().getDecorView().setSystemUiVisibility(
-            android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
-            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-            | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-        );
+        getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_FULLSCREEN
+            | android.view.View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | android.view.View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
     }
+    @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) hideSystemBars(); }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus) hideSystemBars();
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        hideSystemBars();
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        language = prefs.getInt(LANG_KEY, -1);
-        theme = prefs.getInt(THEME_KEY, 0);
-        font = prefs.getInt(FONT_KEY, 0);
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state); hideSystemBars(); preparePrayerData();
+        SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
+        language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
         if (font < 0 || font >= fontNames.length) font = 0;
-        if (theme < 0 || theme >= themeNames.length) {
-            theme = 0;
-            prefs.edit().putInt(THEME_KEY, theme).apply();
-        }
-        if (language < 0 || language >= languageNames.length) {
-            chooseLanguage(true);
-        } else {
-            showMainScreen();
-        }
+        if (theme < 0 || theme >= themeNames.length) theme = 0;
+        if (language < 0 || language >= languageNames.length) chooseLanguage(true); else showPrayerScreen();
     }
-
-    private void chooseLanguage(boolean firstRun) {
-        new AlertDialog.Builder(this)
-            .setTitle(firstRun ? "Выберите язык молитв" : "Язык молитв")
-            .setSingleChoiceItems(languageNames, language, (dialog, which) -> {
-                language = which;
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(LANG_KEY, language).apply();
-                dialog.dismiss();
-                showMainScreen();
-            })
-            .setCancelable(!firstRun)
-            .show();
+    private String s(int index) { return ui[language][index]; }
+    private void chooseLanguage(boolean first) {
+        new AlertDialog.Builder(this).setTitle(s(first ? 9 : 5))
+            .setSingleChoiceItems(languageNames,language,(dialog,which)->{
+                language=which; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(LANG_KEY,language).apply();
+                dialog.dismiss(); showPrayerScreen();
+            }).setCancelable(!first).show();
     }
-
     private void chooseFont() {
-        new AlertDialog.Builder(this)
-            .setTitle("Шрифт приложения")
-            .setSingleChoiceItems(fontNames, font, (dialog, which) -> {
-                font = which;
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(FONT_KEY, font).apply();
-                dialog.dismiss();
-                showSettingsScreen();
-            })
-            .setNegativeButton("Отмена", null)
-            .show();
+        new AlertDialog.Builder(this).setTitle(s(11)).setSingleChoiceItems(fontNames,font,(d,w)->{
+            font=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(FONT_KEY,font).apply(); d.dismiss(); showSettingsScreen();
+        }).setNegativeButton(s(8),null).show();
     }
-
     private void chooseTheme() {
-        new AlertDialog.Builder(this)
-            .setTitle("Цветовая тема")
-            .setSingleChoiceItems(themeNames, theme, (dialog, which) -> {
-                theme = which;
-                getSharedPreferences(PREFS, MODE_PRIVATE).edit().putInt(THEME_KEY, theme).apply();
-                dialog.dismiss();
-                showMainScreen();
-            })
-            .setNegativeButton("Отмена", null)
-            .show();
-    }
-
-    private void showMainScreen() {
-        showPrayerScreen();
+        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
+            theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
+        }).setNegativeButton(s(8),null).show();
     }
 
     private void showPrayerScreen() {
-        int[] c = palette();
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), 0, dp(18), dp(12));
-        page.setBackgroundColor(c[0]);
+        int[] c=palette();
+        LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18),0,dp(18),dp(12)); page.setBackgroundColor(c[0]);
+        ScrollView scroll=new ScrollView(this);
+        LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
+        root.setPadding(dp(18),dp(42),dp(18),dp(28)); root.setBackgroundColor(c[0]);
+        scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
+        TextView title=text("Господу Посланіе",30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
+        title.setGravity(Gravity.CENTER); root.addView(title);
+        TextView greeting=text(s(1),16,c[2]); greeting.setGravity(Gravity.CENTER);
+        greeting.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL)); greeting.setPadding(dp(10),dp(10),dp(10),dp(14)); root.addView(greeting);
+        Button themeButton=makeButton(s(2)+": "+themeNames[theme]+"  ·  "+s(3),c[3],c[4]);
+        themeButton.setOnClickListener(v->chooseTheme()); root.addView(themeButton,new LinearLayout.LayoutParams(-1,-2));
+        content=root;
+        for(int i=0;i<10;i++) addCategory(i,c);
+        page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
+    }
 
-        ScrollView scroll = new ScrollView(this);
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18), dp(42), dp(18), dp(28));
-        root.setBackgroundColor(c[0]);
-        scroll.addView(root, new ScrollView.LayoutParams(-1, -2));
-        page.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
-
-        TextView title = text("Господу Посланіе", 30, c[1]);
-        title.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
-        title.setGravity(Gravity.CENTER);
-        root.addView(title);
-
-        TextView greeting = text("Мир вам! Добро пожаловать в молитвослов.\nВыберите категорию и найдите молитву, близкую вашему сердцу.", 16, c[2]);
-        greeting.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
-        greeting.setGravity(Gravity.CENTER);
-        greeting.setPadding(dp(10), dp(10), dp(10), dp(14));
-        root.addView(greeting);
-
-        Button themeButton = makeButton("Тема: " + themeNames[theme] + "  ·  Изменить", c[3], c[4]);
-        themeButton.setOnClickListener(v -> chooseTheme());
-        root.addView(themeButton, new LinearLayout.LayoutParams(-1, -2));
-
-        content = root;
-        for (int i = 0; i < categories[language].length; i++) addCategory(i, c);
-        page.addView(makeNavigation(false, c), new LinearLayout.LayoutParams(-1, -2));
-        setContentView(page);
+    private void addCategory(int index,int[] c) {
+        LinearLayout section=new LinearLayout(this); section.setOrientation(LinearLayout.VERTICAL);
+        section.setPadding(dp(14),dp(12),dp(14),dp(5)); section.setBackground(shape(c[3],22,c[6]));
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
+        TextView heading=text((expanded[index]?"⌄  ":"›  ")+categories[language][index],22,c[1]);
+        heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setPadding(dp(2),dp(4),dp(2),dp(9));
+        heading.setOnClickListener(v->{expanded[index]=!expanded[index];showPrayerScreen();}); section.addView(heading);
+        if(!expanded[index]) return;
+        if(language==2 || language==3) {
+            TextView note=text(s(12),16,c[2]); note.setPadding(dp(4),dp(4),dp(4),dp(12)); section.addView(note);
+            TextView source=text(s(13)+": "+(language==3?"Евхологий Синайский, глаголический памятник XI века":"Старославянские кириллические памятники; требуется сверка чтения"),13,c[2]);
+            section.addView(source); return;
+        }
+        ArrayList<Prayer> list=prayerData[language];
+        if(list.isEmpty()) { section.addView(text(s(12),16,c[2])); return; }
+        for(Prayer p:list) {
+            LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
+            card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
+            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
+            TextView pt=text(p.title,17,c[1]); pt.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
+            TextView body=text(p.text,18,c[4]); body.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL));
+            body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
+            TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
+        }
     }
 
     private void addSpecialThanks(int[] c) {
-        LinearLayout section = new LinearLayout(this);
-        section.setOrientation(LinearLayout.VERTICAL);
-        section.setPadding(dp(14), dp(12), dp(14), dp(10));
-        section.setBackground(shape(c[3], 22, c[6]));
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = dp(14);
-        content.addView(section, sp);
-
-        TextView heading = text((specialThanksExpanded ? "⌄  " : "›  ") + "Особая благодарность", 22, c[1]);
-        heading.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
-        heading.setPadding(dp(2), dp(4), dp(2), dp(9));
-        heading.setOnClickListener(v -> {
-            specialThanksExpanded = !specialThanksExpanded;
-            showPrayerScreen();
-        });
+        LinearLayout section=new LinearLayout(this); section.setOrientation(LinearLayout.VERTICAL);
+        section.setPadding(dp(14),dp(12),dp(14),dp(10)); section.setBackground(shape(c[3],22,c[6]));
+        LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
+        TextView heading=text((specialThanksExpanded?"⌄  ":"›  ")+s(14),22,c[1]);
+        heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
-
-        if (!specialThanksExpanded) return;
-
-        TextView thanks = text(
-            "Кодеры: Чат жпт.\n" +
-            "Главный еблан, который ничего не делал, кроме как выёбывался на Чат ЖПТ: Огрызок.\n" +
-            "Далбаёбы, которые попали по блату:\n" +
-            "Данил (Еблан)\n" +
-            "Богдан (Особый экземпляр)\n" +
-            "Игорь (Ишак)",
-            17, c[4]
-        );
-        thanks.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
-        thanks.setLineSpacing(dp(4), 1.0f);
-        thanks.setIncludeFontPadding(false);
-        section.addView(thanks);
+        if(specialThanksExpanded) section.addView(text("Разработка приложения и проверка текстов.",16,c[4]));
     }
-
     private void showSettingsScreen() {
-        int[] c = palette();
-        LinearLayout page = new LinearLayout(this);
-        page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18), dp(42), dp(18), dp(12));
-        page.setBackgroundColor(c[0]);
-
-        TextView title = text("Настройки", 28, c[1]);
-        title.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
-        title.setGravity(Gravity.CENTER);
-        page.addView(title);
-
-        Button languageButton = makeButton("Язык молитв: " + languageNames[language] + "  ·  Изменить", c[3], c[4]);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(20);
-        page.addView(languageButton, lp);
-        languageButton.setOnClickListener(v -> chooseLanguage(false));
-
-        Button fontButton = makeButton("Шрифт: " + fontNames[font] + "  ·  Изменить", c[3], c[4]);
-        LinearLayout.LayoutParams fontLp = new LinearLayout.LayoutParams(-1, -2);
-        fontLp.topMargin = dp(12);
-        page.addView(fontButton, fontLp);
-        fontButton.setOnClickListener(v -> chooseFont());
-
-        content = page;
-        addSpecialThanks(c);
-
-        page.addView(new android.view.View(this), new LinearLayout.LayoutParams(1, 0, 1));
-        page.addView(makeNavigation(true, c), new LinearLayout.LayoutParams(-1, -2));
-        setContentView(page);
+        int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18),dp(42),dp(18),dp(12)); page.setBackgroundColor(c[0]);
+        TextView title=text(s(4),28,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); title.setGravity(Gravity.CENTER); page.addView(title);
+        Button lb=makeButton(s(5)+": "+languageNames[language]+"  ·  "+s(3),c[3],c[4]);
+        LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(20); page.addView(lb,lp); lb.setOnClickListener(v->chooseLanguage(false));
+        Button fb=makeButton(s(6)+": "+fontNames[font]+"  ·  "+s(3),c[3],c[4]);
+        LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2); fp.topMargin=dp(12); page.addView(fb,fp); fb.setOnClickListener(v->chooseFont());
+        content=page; addSpecialThanks(c); page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
+        page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
     }
-
-    private LinearLayout makeNavigation(boolean settingsSelected, int[] c) {
-        LinearLayout nav = new LinearLayout(this);
-        nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setPadding(dp(8), dp(6), dp(8), dp(6));
-        nav.setBackground(shape(c[3], 18, c[6]));
-
-        Button prayersTab = makeButton("Молитвы", settingsSelected ? c[3] : c[5], settingsSelected ? c[4] : Color.WHITE);
-        Button settingsTab = makeButton("Настройки", settingsSelected ? c[5] : c[3], settingsSelected ? Color.WHITE : c[4]);
-        prayersTab.setElevation(0f);
-        settingsTab.setElevation(0f);
-        prayersTab.setStateListAnimator(null);
-        settingsTab.setStateListAnimator(null);
-        nav.addView(prayersTab, new LinearLayout.LayoutParams(0, dp(48), 1));
-        LinearLayout.LayoutParams settingsLp = new LinearLayout.LayoutParams(0, dp(48), 1);
-        settingsLp.leftMargin = dp(8);
-        nav.addView(settingsTab, settingsLp);
-        prayersTab.setOnClickListener(v -> showPrayerScreen());
-        settingsTab.setOnClickListener(v -> showSettingsScreen());
-        return nav;
-    }
-
-    private void addCategory(int index, int[] c) {
-        LinearLayout section = new LinearLayout(this);
-        section.setOrientation(LinearLayout.VERTICAL);
-        section.setPadding(dp(14), dp(12), dp(14), dp(5));
-        section.setBackground(shape(c[3], 22, c[6]));
-        LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
-        sp.topMargin = dp(14);
-        content.addView(section, sp);
-
-        TextView heading = text((expanded[index] ? "⌄  " : "›  ") + categories[language][index], 22, c[1]);
-        heading.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
-        heading.setPadding(dp(2), dp(4), dp(2), dp(9));
-        heading.setOnClickListener(v -> {
-            expanded[index] = !expanded[index];
-            showPrayerScreen();
-        });
-        section.addView(heading);
-
-        if (!expanded[index]) return;
-
-        for (int j = 0; j < 2; j++) {
-            LinearLayout card = new LinearLayout(this);
-            card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14), dp(13), dp(14), dp(13));
-            card.setBackground(shape(c[0], 18, c[6]));
-            LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-1, -2);
-            cp.bottomMargin = dp(9);
-            section.addView(card, cp);
-
-            TextView prayer = text(prayers[language][index][j], 18, c[4]);
-            prayer.setTypeface(Typeface.create(fontFamilies[font], Typeface.NORMAL));
-            prayer.setLineSpacing(dp(4), 1.0f);
-            prayer.setIncludeFontPadding(false);
-            card.addView(prayer);
-        }
+    private LinearLayout makeNavigation(boolean selected,int[] c) {
+        LinearLayout nav=new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL);
+        nav.setPadding(dp(8),dp(6),dp(8),dp(6)); nav.setBackground(shape(c[3],18,c[6]));
+        Button prayers=makeButton(s(7),selected?c[3]:c[5],selected?c[4]:Color.WHITE);
+        Button settings=makeButton(s(4),selected?c[5]:c[3],selected?Color.WHITE:c[4]);
+        prayers.setElevation(0f); settings.setElevation(0f); prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
+        nav.addView(prayers,new LinearLayout.LayoutParams(0,dp(48),1));
+        LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(0,dp(48),1); sl.leftMargin=dp(8); nav.addView(settings,sl);
+        prayers.setOnClickListener(v->showPrayerScreen()); settings.setOnClickListener(v->showSettingsScreen()); return nav;
     }
 }
