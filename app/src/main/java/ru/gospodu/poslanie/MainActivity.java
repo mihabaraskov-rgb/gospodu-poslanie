@@ -288,23 +288,21 @@ public class MainActivity extends Activity {
             View v=parent.getChildAt(i);
             if ("prayer_card".equals(v.getTag())) {
                 final View card=v;
-                card.post(()->{
-                    int w=card.getWidth(), h=card.getHeight();
-                    if (w<=0 || h<=0) return;
-                    card.setClipBounds(new Rect(0,0,w,0));
-                    ValueAnimator reveal=ValueAnimator.ofInt(0,h);
-                    reveal.setDuration(340);
-                    reveal.setStartDelay(order[0]++ * 35L);
-                    reveal.setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f));
-                    reveal.addUpdateListener(a->{
-                        int bottom=(int)a.getAnimatedValue();
-                        card.setClipBounds(new Rect(0,0,w,bottom));
-                    });
-                    reveal.addListener(new android.animation.AnimatorListenerAdapter(){
-                        @Override public void onAnimationEnd(android.animation.Animator animation){card.setClipBounds(null);}
-                    });
-                    reveal.start();
+                int w=card.getWidth(), h=card.getHeight();
+                if (w<=0 || h<=0) continue;
+                card.setClipBounds(new Rect(0,0,w,0));
+                ValueAnimator reveal=ValueAnimator.ofInt(0,h);
+                reveal.setDuration(340);
+                reveal.setStartDelay(order[0]++ * 35L);
+                reveal.setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f));
+                reveal.addUpdateListener(a->{
+                    int bottom=(int)a.getAnimatedValue();
+                    card.setClipBounds(new Rect(0,0,w,bottom));
                 });
+                reveal.addListener(new android.animation.AnimatorListenerAdapter(){
+                    @Override public void onAnimationEnd(android.animation.Animator animation){card.setClipBounds(null);}
+                });
+                reveal.start();
             } else if (v instanceof android.view.ViewGroup) {
                 animatePrayerCardsRecursive((android.view.ViewGroup)v, order);
             }
