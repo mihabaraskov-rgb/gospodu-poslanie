@@ -485,14 +485,16 @@ public class MainActivity extends Activity {
         prayers.setForeground(null);
         settings.setForeground(null);
         prayers.setOnClickListener(v->{
-            if (selected) return;
-            pendingNavigationAnimation=true;
-            showPrayerScreen();
+            if (!selected) {
+                pendingNavigationAnimation=true;
+                showPrayerScreen();
+            }
         });
         settings.setOnClickListener(v->{
-            if (!selected) return;
-            pendingNavigationAnimation=true;
-            showSettingsScreen();
+            if (selected) {
+                pendingNavigationAnimation=true;
+                showSettingsScreen();
+            }
         });
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
