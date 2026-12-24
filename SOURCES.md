@@ -90,3 +90,12 @@
 - Евангелие от Матфея, глава 6, стихи 9–13; страница издания с глаголическим текстом и ссылками на листы 8v–9r: https://www.slav.uni-sofia.bg/zograf/pages/show.html?document=ZE_MS_0106.xml
 - Вводная страница проекта указывает, что издание основано на издании В. Ягича 1879 года с учётом поправок Н. Грунского и Л. Мошинского; текст даётся дипломатически в двух колонках — глаголицей и кириллической транслитерацией, с привязкой к цифровым изображениям рукописи.
 - В стихе 11 электронная страница содержит повреждённое/неразборчивое место; в приложении редакторское восстановление заключено в квадратные скобки и не должно приниматься за бесспорное чтение.
+
+
+## Prayer texts added in the expanded edition
+
+- Russian morning-prayer texts: the traditional sequence is cross-checked against the prayer-book collection “Молитвы утренние” and the Synodal Prayer Book edition of 1893: https://ru.wikisource.org/wiki/Молитвы_утренние and https://azbyka.ru/molitvoslov/molitvy-utrennie-bez-tolkovanij.html
+- Pre-reform spelling: the historical orthography is based on forms in the 1869 *Православный молитвенник* (the text is labelled as an orthographic rendering, not a diplomatic transcription): https://azbyka.ru/molitvoslov/wp-content/uploads/2020/09/pravoslavnyj-molitvennik.-spb.-1869.pdf
+- Church Slavonic prayer sequence: traditional texts are checked against the morning-prayer and parallel-text collections: https://azbyka.ru/molitvoslov/molitvy-utrennie-s-parallelnym-perevodom.html and https://azbyka.ru/molitvoslov/molitvy-utrennie.html
+- Old Church Slavonic Cyrillic: the Lord's Prayer sample is based on the Old Church Slavonic form documented in the historical grammar sample; an excerpt of the alphabet prayer is cited from R. Gardiner, *Old Church Slavonic: An Elementary Grammar*: https://theswissbay.ch/pdf/Books/Linguistics/Mega%20linguistics%20pack/Indo-European/Balto-Slavic/Old%20Church%20Slavonic%20-%20An%20Elementary%20Grammar%20%28Gardiner%29.pdf
+- Glagolitic remains limited to the directly attested text from *Codex Zographensis*, Matthew 6:9–13. No other category is filled with a modern transliteration or invented pseudo-archaic text.
