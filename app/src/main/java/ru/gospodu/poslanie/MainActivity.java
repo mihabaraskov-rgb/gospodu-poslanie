@@ -296,7 +296,7 @@ public class MainActivity extends Activity {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
             if (("prayer_section_"+animatingCategoryIndex).equals(v.getTag())) {
-                final View section=v;
+                final android.view.ViewGroup section=(android.view.ViewGroup)v;
                 int w=section.getWidth(), h=section.getHeight();
                 View header=section.getChildAt(0);
                 int headerBottom=header==null?0:header.getBottom();
