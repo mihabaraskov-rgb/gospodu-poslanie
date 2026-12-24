@@ -377,14 +377,24 @@ public class MainActivity extends Activity {
                 View header=section.getChildAt(0);
                 int headerBottom=header==null?0:header.getBottom();
                 if (w<=0 || h<=headerBottom) { expanded[index]=false; showPrayerScreen(); return; }
-                ValueAnimator hide=ValueAnimator.ofInt(h,headerBottom);
+                android.view.ViewGroup.LayoutParams sectionParams=section.getLayoutParams();
+                int collapsedHeight=header.getMeasuredHeight();
+                section.setClipToOutline(false);
+                section.setOutlineProvider(null);
+                ValueAnimator hide=ValueAnimator.ofInt(h,collapsedHeight);
                 hide.setDuration(440);
-                hide.setInterpolator(new PathInterpolator(0.4f,0f,0.65f,0.35f));
-                hide.addUpdateListener(a->setRoundedRevealClip(section,(int)a.getAnimatedValue()));
+                hide.setInterpolator(new PathInterpolator(0.22f,0.0f,0.25f,1f));
+                hide.addUpdateListener(a->{
+                    sectionParams.height=(int)a.getAnimatedValue();
+                    section.setLayoutParams(sectionParams);
+                });
                 hide.addListener(new android.animation.AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(android.animation.Animator animation){
-                        clearRoundedRevealClip(section);
-                        expanded[index]=false; animatingCategoryIndex=-1; showPrayerScreen();
+                        sectionParams.height=-2;
+                        section.setLayoutParams(sectionParams);
+                        expanded[index]=false;
+                        animatingCategoryIndex=-1;
+                        showPrayerScreen();
                     }
                 });
                 hide.start();
@@ -448,79 +458,56 @@ public class MainActivity extends Activity {
         page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
     }
     private LinearLayout makeNavigation(boolean selected,int[] c) {
-        FrameLayout frame=new FrameLayout(this);
-        frame.setBackground(shape(c[3],20,c[6]));
-        frame.setFocusable(false);
-        frame.setFocusableInTouchMode(false);
-        if (Build.VERSION.SDK_INT >= 26) frame.setDefaultFocusHighlightEnabled(false);
-        LinearLayout.LayoutParams outer=new LinearLayout.LayoutParams(-1,dp(62));
-        View indicator=new View(this);
-        indicator.setBackground(shape(c[5],18,0));
-        FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(-1,dp(50),Gravity.TOP|Gravity.LEFT);
-        ip.setMargins(dp(8),dp(6),dp(8),dp(6));
-        frame.addView(indicator,ip);
-        LinearLayout tabs=new LinearLayout(this);
-        tabs.setOrientation(LinearLayout.HORIZONTAL);
-        FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-1);
-        frame.addView(tabs,tp);
+        LinearLayout bar=new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        bar.setPadding(dp(6),dp(6),dp(6),dp(6));
+        bar.setBackground(shape(c[3],20,c[6]));
+        bar.setFocusable(false);
+        bar.setFocusableInTouchMode(false);
+
         TextView prayers=text(s(7),18,c[4]);
         TextView settings=text(s(4),18,c[4]);
         prayers.setGravity(Gravity.CENTER);
         settings.setGravity(Gravity.CENTER);
-        prayers.setBackgroundColor(Color.TRANSPARENT);
-        settings.setBackgroundColor(Color.TRANSPARENT);
-        prayers.setClickable(false); settings.setClickable(false);
-        prayers.setFocusable(false); settings.setFocusable(false);
-        prayers.setFocusableInTouchMode(false); settings.setFocusableInTouchMode(false);
+        prayers.setPadding(dp(8),0,dp(8),0);
+        settings.setPadding(dp(8),0,dp(8),0);
+        prayers.setMinHeight(dp(50));
+        settings.setMinHeight(dp(50));
+        prayers.setFocusable(false);
+        settings.setFocusable(false);
+        prayers.setFocusableInTouchMode(false);
+        settings.setFocusableInTouchMode(false);
+        prayers.setClickable(true);
+        settings.setClickable(true);
+        prayers.setStateListAnimator(null);
+        settings.setStateListAnimator(null);
         if (Build.VERSION.SDK_INT >= 26) {
             prayers.setDefaultFocusHighlightEnabled(false);
             settings.setDefaultFocusHighlightEnabled(false);
         }
-        prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
-        prayers.setBackground(null); settings.setBackground(null);
-        prayers.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
-        settings.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
-        tabs.setClickable(false);
-        tabs.setFocusable(false);
-        prayers.setForeground(null);
-        settings.setForeground(null);
+
+        prayers.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        settings.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         prayers.setOnClickListener(v->{
-            if (selected) {
-                pendingNavigationAnimation=true;
+            if (!selected) {
+                pendingNavigationAnimation=false;
                 showPrayerScreen();
             }
         });
         settings.setOnClickListener(v->{
-            if (!selected) {
-                pendingNavigationAnimation=true;
+            if (selected) {
+                pendingNavigationAnimation=false;
                 showSettingsScreen();
             }
         });
-        tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
-        tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
-        boolean shouldAnimate = pendingNavigationAnimation && (lastNavigationSelected != selected);
-        boolean fromSettings = lastNavigationSelected;
-        pendingNavigationAnimation=false;
-        lastNavigationSelected=selected;
-        frame.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override public boolean onPreDraw() {
-                if (frame.getViewTreeObserver().isAlive()) frame.getViewTreeObserver().removeOnPreDrawListener(this);
-                float half=(frame.getWidth()-dp(16))/2f;
-                float destination=selected?half:0f;
-                indicator.getLayoutParams().width=(int)half;
-                indicator.requestLayout();
-                indicator.setBackground(shape(c[5],18,0));
-                indicator.setTranslationX(destination);
-                indicator.setAlpha(1f);
-                if (shouldAnimate) {
-                    indicator.setTranslationX(fromSettings?half:0f);
-                    indicator.postOnAnimation(()->indicator.animate().translationX(destination).setDuration(360)
-                        .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start());
-                }
-                return true;
-            }
-        });
-        return wrapNavigation(frame,outer);
+
+        bar.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
+        bar.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
+        LinearLayout wrapper=new LinearLayout(this);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.addView(bar,new LinearLayout.LayoutParams(-1,dp(62)));
+        return wrapper;
     }
     private LinearLayout wrapNavigation(FrameLayout frame,LinearLayout.LayoutParams ignored) {
         LinearLayout wrapper=new LinearLayout(this);
