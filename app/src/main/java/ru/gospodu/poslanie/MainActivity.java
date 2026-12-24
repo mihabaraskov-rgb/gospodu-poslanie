@@ -353,19 +353,17 @@ public class MainActivity extends Activity {
                 .setDuration(360)
                 .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start();
             if (closing) {
-                View openCard=section.findViewWithTag("prayer_card_"+index);
-                if (openCard==null) { expanded[index]=false; showPrayerScreen(); return; }
-                int w=openCard.getWidth(), h=openCard.getHeight();
-                if (w<=0 || h<=0) { expanded[index]=false; showPrayerScreen(); return; }
-                ValueAnimator hide=ValueAnimator.ofInt(h,0);
-                hide.setDuration(420);
+                int w=section.getWidth(), h=section.getHeight();
+                View header=section.getChildAt(0);
+                int headerBottom=header==null?0:header.getBottom();
+                if (w<=0 || h<=headerBottom) { expanded[index]=false; showPrayerScreen(); return; }
+                ValueAnimator hide=ValueAnimator.ofInt(h,headerBottom);
+                hide.setDuration(440);
                 hide.setInterpolator(new PathInterpolator(0.4f,0f,0.65f,0.35f));
-                hide.addUpdateListener(a->{
-                    int bottom=(int)a.getAnimatedValue();
-                    openCard.setClipBounds(new Rect(0,0,w,bottom));
-                });
+                hide.addUpdateListener(a->section.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
                 hide.addListener(new android.animation.AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(android.animation.Animator animation){
+                        section.setClipBounds(null);
                         expanded[index]=false; animatingCategoryIndex=-1; showPrayerScreen();
                     }
                 });
@@ -451,7 +449,7 @@ public class MainActivity extends Activity {
         settings.setGravity(Gravity.CENTER);
         prayers.setBackgroundColor(Color.TRANSPARENT);
         settings.setBackgroundColor(Color.TRANSPARENT);
-        prayers.setClickable(true); settings.setClickable(true);
+        prayers.setClickable(false); settings.setClickable(false);
         prayers.setFocusable(false); settings.setFocusable(false);
         prayers.setFocusableInTouchMode(false); settings.setFocusableInTouchMode(false);
         if (Build.VERSION.SDK_INT >= 26) {
@@ -462,16 +460,24 @@ public class MainActivity extends Activity {
         prayers.setBackground(null); settings.setBackground(null);
         prayers.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
         settings.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
-        prayers.setOnTouchListener((v,event)->{ if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_UP) {v.setBackground(null); v.setForeground(null);} return false;});
-        settings.setOnTouchListener((v,event)->{ if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_UP) {v.setBackground(null); v.setForeground(null);} return false;});
+        tabs.setClickable(false);
+        tabs.setFocusable(false);
+        prayers.setOnTouchListener((v,event)->{
+            if (event.getAction()==android.view.MotionEvent.ACTION_UP) {
+                if (selected) { pendingNavigationAnimation=true; showPrayerScreen(); }
+                else { pendingNavigationAnimation=true; showSettingsScreen(); }
+            }
+            return true;
+        });
+        settings.setOnTouchListener((v,event)->{
+            if (event.getAction()==android.view.MotionEvent.ACTION_UP) {
+                if (!selected) { pendingNavigationAnimation=true; showSettingsScreen(); }
+                else { pendingNavigationAnimation=true; showPrayerScreen(); }
+            }
+            return true;
+        });
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
-        prayers.setOnClickListener(v->{
-            if (selected) { pendingNavigationAnimation=true; showPrayerScreen(); }
-        });
-        settings.setOnClickListener(v->{
-            if (!selected) { pendingNavigationAnimation=true; showSettingsScreen(); }
-        });
         boolean shouldAnimate = pendingNavigationAnimation && (lastNavigationSelected != selected);
         boolean fromSettings = lastNavigationSelected;
         pendingNavigationAnimation=false;
