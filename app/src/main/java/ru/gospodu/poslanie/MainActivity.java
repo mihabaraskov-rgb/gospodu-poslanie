@@ -9,6 +9,8 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewTreeObserver;
+import android.view.animation.PathInterpolator;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -261,19 +263,33 @@ public class MainActivity extends Activity {
             for(int i=0;i<10;i++) addCategory(i,c);
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
-        root.post(()->animatePrayerCards(root));
+        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                animatePrayerCards(root);
+                return true;
+            }
+        });
     }
 
     private void animatePrayerCards(LinearLayout root) {
-        animatePrayerCardsRecursive(root);
+        int[] order = {0};
+        animatePrayerCardsRecursive(root, order);
     }
-    private void animatePrayerCardsRecursive(android.view.ViewGroup parent) {
+    private void animatePrayerCardsRecursive(android.view.ViewGroup parent, int[] order) {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
             if ("prayer_card".equals(v.getTag())) {
-                v.animate().alpha(1f).translationY(0f).setStartDelay(35).setDuration(360).start();
+                long delay = order[0] * 55L;
+                order[0]++;
+                v.animate().cancel();
+                v.setAlpha(0f);
+                v.setTranslationY(dp(20));
+                v.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(delay).setDuration(520)
+                    .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f)).start();
             } else if (v instanceof android.view.ViewGroup) {
-                animatePrayerCardsRecursive((android.view.ViewGroup)v);
+                animatePrayerCardsRecursive((android.view.ViewGroup)v, order);
             }
         }
     }
@@ -298,19 +314,23 @@ public class MainActivity extends Activity {
         heading.setMinimumHeight(dp(62));
         heading.setPadding(dp(16),dp(8),dp(16),dp(8));
         heading.setBackground(shape(c[3],18,c[6]));
-        TextView arrow = text("⌄",24,c[1]);
+        TextView arrow = text("›",27,c[1]);
         arrow.setGravity(Gravity.CENTER);
-        arrow.setRotation(expanded[index] ? 180f : 0f);
+        arrow.setRotation(expanded[index] ? 90f : 0f);
         heading.addView(arrow,new LinearLayout.LayoutParams(dp(28),-1));
         TextView label = text(categories[language][index],18,c[1]);
         label.setGravity(Gravity.CENTER);
         label.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         heading.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         heading.setOnClickListener(v->{
-            float target=expanded[index]?0f:180f;
-            arrow.animate().rotation(target).setDuration(240).withEndAction(()->{
-                expanded[index]=!expanded[index]; showPrayerScreen();
-            }).start();
+            float target=expanded[index]?0f:90f;
+            arrow.animate().rotation(target)
+                .setDuration(420)
+                .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f))
+                .withEndAction(()->{
+                    expanded[index]=!expanded[index];
+                    showPrayerScreen();
+                }).start();
         });
         section.addView(heading,new LinearLayout.LayoutParams(-1,-2));
         if(!expanded[index]) return;
@@ -381,14 +401,21 @@ public class MainActivity extends Activity {
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
         prayers.setOnClickListener(v->showPrayerScreen());
         settings.setOnClickListener(v->showSettingsScreen());
+        boolean previousSelection = lastNavigationSelected;
+        lastNavigationSelected = selected;
         frame.post(()->{
             float half=(frame.getWidth()-dp(16))/2f;
             float destination=selected?half:0f;
+            float start=previousSelection?half:0f;
             indicator.getLayoutParams().width=(int)half;
             indicator.requestLayout();
-            indicator.setTranslationX(lastNavigationSelected?half:0f);
-            indicator.animate().translationX(destination).setDuration(320).start();
-            lastNavigationSelected=selected;
+            indicator.setTranslationX(start);
+            if (previousSelection != selected) {
+                indicator.animate().translationX(destination).setDuration(420)
+                    .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f)).start();
+            } else {
+                indicator.setTranslationX(destination);
+            }
         });
         return wrapNavigation(frame,outer);
     }
