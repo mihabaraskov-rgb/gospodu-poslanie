@@ -485,13 +485,13 @@ public class MainActivity extends Activity {
         prayers.setForeground(null);
         settings.setForeground(null);
         prayers.setOnClickListener(v->{
-            if (!selected) {
+            if (selected) {
                 pendingNavigationAnimation=true;
                 showPrayerScreen();
             }
         });
         settings.setOnClickListener(v->{
-            if (selected) {
+            if (!selected) {
                 pendingNavigationAnimation=true;
                 showSettingsScreen();
             }
