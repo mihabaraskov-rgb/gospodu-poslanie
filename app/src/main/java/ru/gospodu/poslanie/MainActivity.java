@@ -39,6 +39,7 @@ public class MainActivity extends Activity {
     private boolean lastNavigationSelected = false;
     private boolean animatePrayerReveal = false;
     private int prayerScrollY = 0;
+    private boolean restoringPrayerScreen = false;
     private int animatingCategoryIndex = -1;
 
     private final String[] languageNames = {
@@ -248,7 +249,7 @@ public class MainActivity extends Activity {
         root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackgroundColor(c[0]);
         scroll.setFillViewport(false);
         scroll.setVerticalScrollBarEnabled(false);
-        scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->prayerScrollY=y);
+        scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->{ if (!restoringPrayerScreen) prayerScrollY=y; });
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         TextView title=text(appTitle,30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         title.setGravity(Gravity.CENTER); root.addView(title);
@@ -273,7 +274,8 @@ public class MainActivity extends Activity {
             for(int i=0;i<10;i++) addCategory(i,c);
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
-        scroll.post(()->scroll.scrollTo(0,prayerScrollY));
+        restoringPrayerScreen=true;
+        scroll.post(()->{ scroll.scrollTo(0,prayerScrollY); restoringPrayerScreen=false; });
         if (animatePrayerReveal) {
             animatePrayerReveal = false;
             root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -358,7 +360,10 @@ public class MainActivity extends Activity {
                 ValueAnimator hide=ValueAnimator.ofInt(h,0);
                 hide.setDuration(420);
                 hide.setInterpolator(new PathInterpolator(0.4f,0f,0.65f,0.35f));
-                hide.addUpdateListener(a->openCard.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
+                hide.addUpdateListener(a->{
+                    int bottom=(int)a.getAnimatedValue();
+                    openCard.setClipBounds(new Rect(0,0,w,bottom));
+                });
                 hide.addListener(new android.animation.AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(android.animation.Animator animation){
                         expanded[index]=false; animatingCategoryIndex=-1; showPrayerScreen();
@@ -392,8 +397,8 @@ public class MainActivity extends Activity {
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
         card.setTag("prayer_card_"+index);
         card.setAlpha(1f);
-        section.setClipChildren(true);
-        section.setClipToPadding(true);
+        section.setClipChildren(false);
+        section.setClipToPadding(false);
     }
 
     private void addSpecialThanks(int[] c) {
@@ -455,8 +460,10 @@ public class MainActivity extends Activity {
         }
         prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
         prayers.setBackground(null); settings.setBackground(null);
-        prayers.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
-        settings.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
+        prayers.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
+        settings.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
+        prayers.setOnTouchListener((v,event)->{ if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_UP) {v.setBackground(null); v.setForeground(null);} return false;});
+        settings.setOnTouchListener((v,event)->{ if(event.getAction()==android.view.MotionEvent.ACTION_DOWN || event.getAction()==android.view.MotionEvent.ACTION_UP) {v.setBackground(null); v.setForeground(null);} return false;});
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
         prayers.setOnClickListener(v->{
