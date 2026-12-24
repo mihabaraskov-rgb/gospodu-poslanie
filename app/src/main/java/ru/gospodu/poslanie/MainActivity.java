@@ -156,7 +156,8 @@ public class MainActivity extends Activity {
     }
     private String s(int index) { return ui[language][index]; }
     private void chooseLanguage(boolean first) {
-        new AlertDialog.Builder(this).setTitle(s(first ? 9 : 5))
+        String dialogTitle = first ? "Выберите язык молитв" : s(5);
+        new AlertDialog.Builder(this).setTitle(dialogTitle)
             .setSingleChoiceItems(languageNames,language,(dialog,which)->{
                 language=which; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(LANG_KEY,language).apply();
                 dialog.dismiss(); showPrayerScreen();
