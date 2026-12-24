@@ -47,24 +47,24 @@ public class MainActivity extends Activity {
                 case 'а': out.append('ⰰ'); break; case 'б': out.append('ⰱ'); break;
                 case 'в': out.append('ⰲ'); break; case 'г': out.append('ⰳ'); break;
                 case 'д': out.append('ⰴ'); break; case 'е': case 'ѥ': out.append('ⰵ'); break;
-                case 'ж': out.append('ⰶ'); break; case 'з': out.append('ⰸ'); break;
+                case 'ж': out.append('ⰶ'); break; case 'з': case 'ꙁ': out.append('ⰸ'); break;
                 case 'и': out.append('ⰺ'); break; case 'і': case 'ꙇ': out.append('ⰹ'); break;
                 case 'к': out.append('ⰽ'); break; case 'л': out.append('ⰾ'); break;
                 case 'м': out.append('ⰿ'); break; case 'н': out.append('ⱀ'); break;
                 case 'о': out.append('ⱁ'); break; case 'ѡ': out.append('ⱉ'); break;
                 case 'п': out.append('ⱂ'); break; case 'р': out.append('ⱃ'); break;
                 case 'с': out.append('ⱄ'); break; case 'т': out.append('ⱅ'); break;
-                case 'у': case 'ѹ': out.append('ⱆ'); break; case 'ф': out.append('ⱇ'); break;
+                case 'у': case 'ѹ': case 'ꙋ': out.append('ⱆ'); break; case 'ф': out.append('ⱇ'); break;
                 case 'х': out.append('ⱈ'); break; case 'ц': out.append('ⱌ'); break;
                 case 'ч': out.append('ⱍ'); break; case 'ш': out.append('ⱎ'); break;
                 case 'щ': out.append('ⱋ'); break; case 'ъ': out.append('ⱏ'); break;
-                case 'ь': out.append('ⱐ'); break; case 'ы': out.append("ⱏⰺ"); break;
+                case 'ь': out.append('ⱐ'); break; case 'ы': case 'ꙑ': out.append("ⱏⰺ"); break;
                 case 'ѣ': out.append('ⱑ'); break; case 'ѧ': out.append('ⱔ'); break;
                 case 'ѩ': out.append('ⱗ'); break; case 'ѫ': out.append('ⱘ'); break;
                 case 'ю': out.append('ⱓ'); break;
-                case 'я': out.append("ⰹⰰ"); break;
+                case 'я': case 'ꙗ': out.append("ⰹⰰ"); break;
                 case 'й': out.append("ⰺ"); break;
-                case '҅': case '꙯': case '҆': break;
+                case '҅': case '҆': case '҄': case '꙯': break;
                 default: out.append(input.charAt(i)); break;
             }
         }
@@ -154,7 +154,7 @@ public class MainActivity extends Activity {
         prayerData[2].add(new Prayer("Отче нашь", 
             "о꙯че нашь · и҅же е҅си на н꙯бсхъ · да с҅титъ сѧ и҅мѧ твое҅ · да придетъ ц҅рствие҅ твое҅ · да бѫдетъ волѣ твоѧ · ꙗко на н꙯бси и҅ земи · хлѣбъ нашъ наставъшаго дн҅е · даждъ намъ дьньсъ · и҅ о҅стави намъ длъгꙑ нашѧ · ꙗко и҅ мꙑ о҅ставлѣе҅мъ длъжъникомъ нашимъ · и҅ не вьведи насъ въ напасть · нъ и҅збави насъ о҅тъ неприꙗзни · ꙗко твое҅ е҅стъ ц҅рствие҅ · и҅ сила и҅ слава · вь вѣкꙑ · аминъ",
             "Саввина книга, кириллический список, XI век; Мф. 6:9–13. Текст в нормализованной передаче."));
-        String zographCyr = "ѡче нашь · иже еси на небесехъ · да сѧтитъ сѧ имѧ твое · да придетъ царствие твое · да бѫдетъ волѣ твоѣ · ѣко на нѣси и на землѣ · хлѣбъ нашь настоѩштныи даждь намъ днесь · и отъпусти намъ длъгы нашѧ · ѣко и мы отъпуштаемъ длъжникомъ нашимъ · и не въведи насъ въ напасть · нъ избави ны отъ неприѣзни · ѣко твое естъ царствие · и сила и слава въ вѣкы вѣкомъ аминь";
+        String zographCyr = "ѡче нашь · иже еси на небесехъ · да святитъ сѧ имѧ твое · да придетъ царствие твое · да бѫдетъ волѣ твоѣ · ѣко на небеси и на земли · хлѣбъ нашь настоѩштꙑи даждь намъ днесь · и отъпусти намъ дльгꙑ нашѧ · ѣко и мы отъпꙋштаемъ дльжьникомъ нашимъ · и не въведи насъ въ напасть · нъ избави нꙑ отъ неприѣзни · ѣко твое естъ царствие · и сила и слава въ вѣкꙑ вѣкомъ аминь";
         prayerData[3].add(new Prayer("Ⱁⱅⱐⱍⰵ ⱀⰰⱎⱐ", toGlagolitic(zographCyr),
             "Codex Zographensis, Мф. 6:9–13; чтение передано по опубликованной транскрипции. Глаголическая Unicode-транслитерация; не факсимиле."));
         String csSource = "Церковнославянский молитвенный текст; традиционная богослужебная редакция.";
