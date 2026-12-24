@@ -32,12 +32,9 @@ public class MainActivity extends Activity {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
         "Старославянский — глаголица", "Церковнославянский"
     };
-    private final String[][] themeNames = {
-        {"Монастырская", "Тёмная"}, {"Монастырская", "Тёмная"},
-        {"Монастырьска", "Тьмьна"}, {"Монастырская тема", "Тёмная тема"},
-        {"Монастырская", "Тьмьна"}
-    };
-    private final String[] appTitles = {"Господу Посланіе", "Господу Посланіе", "Господу посланиѥ", "Господу Посланиѥ", "Господеви Посланіе"};
+    // Theme names and the app brand are product UI, not historical source text.
+    private final String[] themeNames = {"Монастырская", "Тёмная"};
+    private final String appTitle = "Господу Посланіе";
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
@@ -58,12 +55,12 @@ public class MainActivity extends Activity {
          "Отмѣна", "Изберите языкъ молитвъ", "Цвѣтовая тема", "Шрифтъ приложенія",
          "Провѣренный текстъ для сего историческаго раздѣла пока не добавленъ.",
          "Источникъ", "Особая благодарность"},
-        {"Молитвослов", "Раздел старославянских текстов. Публикуются только сверенные памятники.",
+        {"Молитвослов", "Старославянская кириллица. Названия разделов даны по-русски; тексты публикуются только после сверки с памятниками.",
          "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
          "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
          "Сверенный старославянский текст для этого раздела пока не внесён.",
          "Памятник", "Благодарности"},
-        {"Молитвослов", "Глаголический раздел. Тексты должны соответствовать чтениям рукописей.",
+        {"Молитвослов", "Глаголическое письмо. Названия разделов даны по-русски; тексты должны соответствовать чтениям рукописей.",
          "Тема", "Изменить", "Настройки", "Язык текста", "Шрифт", "Тексты",
          "Отмена", "Выберите вариант письма", "Цветовая тема", "Шрифт приложения",
          "Глаголический текст будет добавлен после сверки с рукописью и проверки шрифта.",
@@ -79,9 +76,9 @@ public class MainActivity extends Activity {
     private final String[][] categories = {
         {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
         {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псаломъ покаянія", "Символъ вѣры", "Молитва Богородицѣ", "Іисусова молитва", "Молитва предъ трапезою", "Дополнительные тексты"},
-        {"Молитва Господьня", "Молитва мытарꙗ", "Молитва Свѧтому Духу", "Трисвѧтоѥ", "Псалъмъ покаꙗниꙗ", "Символъ вѣры", "Молитва Богородици", "Молитва Іисусова", "Молитва прѣдъ трапезоѭ", "Прочаа молитвы"},
-        {"Разделъ 1 · молитвы", "Разделъ 2 · молитвы", "Разделъ 3 · молитвы", "Разделъ 4 · песнопѣния", "Разделъ 5 · псалмы", "Разделъ 6 · исповѣданіе", "Разделъ 7 · Богородичны", "Разделъ 8 · молитвы", "Разделъ 9 · трапеза", "Прочіи тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва ко Святому Духу", "Трисвятое", "Псалом покаянный", "Символъ вѣры", "Молитва Богородицѣ", "Молитва Іисусова", "Молитва предъ трапезою", "Прочія молитвы"}
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва ко Святому Духу", "Трисвятое", "Псалом покаянный", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"}
     };
 
     private static class Prayer {
@@ -165,7 +162,7 @@ public class MainActivity extends Activity {
         }).setNegativeButton(s(8),null).show();
     }
     private void chooseTheme() {
-        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames[language],theme,(d,w)->{
+        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
             theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
         }).setNegativeButton(s(8),null).show();
     }
@@ -178,11 +175,11 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18),dp(42),dp(18),dp(28)); root.setBackgroundColor(c[0]);
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        TextView title=text(appTitles[language],30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
+        TextView title=text(appTitle,30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         title.setGravity(Gravity.CENTER); root.addView(title);
         TextView greeting=text(s(1),16,c[2]); greeting.setGravity(Gravity.CENTER);
         greeting.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL)); greeting.setPadding(dp(10),dp(10),dp(10),dp(14)); root.addView(greeting);
-        Button themeButton=makeButton(s(2)+": "+themeNames[language][theme]+"  ·  "+s(3),c[3],c[4]);
+        Button themeButton=makeButton(s(2)+": "+themeNames[theme]+"  ·  "+s(3),c[3],c[4]);
         themeButton.setOnClickListener(v->chooseTheme()); root.addView(themeButton,new LinearLayout.LayoutParams(-1,-2));
         content=root;
         for(int i=0;i<10;i++) addCategory(i,c);
