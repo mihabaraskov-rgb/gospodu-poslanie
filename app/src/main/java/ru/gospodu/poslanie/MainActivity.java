@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.Rect;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -34,6 +35,8 @@ public class MainActivity extends Activity {
     private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
     private boolean pendingNavigationAnimation = false;
+    private boolean lastNavigationSelected = false;
+    private boolean animatePrayerReveal = false;
 
     private final String[] languageNames = {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
@@ -264,13 +267,16 @@ public class MainActivity extends Activity {
             for(int i=0;i<10;i++) addCategory(i,c);
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
-        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override public boolean onPreDraw() {
-                if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
-                animatePrayerCards(root);
-                return true;
-            }
-        });
+        if (animatePrayerReveal) {
+            animatePrayerReveal = false;
+            root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+                @Override public boolean onPreDraw() {
+                    if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                    animatePrayerCards(root);
+                    return true;
+                }
+            });
+        }
     }
 
     private void animatePrayerCards(LinearLayout root) {
@@ -281,23 +287,21 @@ public class MainActivity extends Activity {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
             if ("prayer_card".equals(v.getTag())) {
-                final LinearLayout card=(LinearLayout)v;
+                final View card=v;
                 card.post(()->{
-                    int fullHeight=card.getHeight();
-                    if (fullHeight<=0) return;
-                    LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)card.getLayoutParams();
-                    lp.height=0; card.setLayoutParams(lp);
-                    card.setAlpha(1f);
-                    card.setTranslationY(-dp(8));
-                    ValueAnimator reveal=ValueAnimator.ofInt(0,fullHeight);
-                    reveal.setDuration(460);
-                    reveal.setStartDelay(order[0]++ * 45L);
-                    reveal.setInterpolator(new PathInterpolator(0.16f,0.78f,0.22f,1f));
+                    int w=card.getWidth(), h=card.getHeight();
+                    if (w<=0 || h<=0) return;
+                    card.setClipBounds(new Rect(0,0,w,0));
+                    ValueAnimator reveal=ValueAnimator.ofInt(0,h);
+                    reveal.setDuration(340);
+                    reveal.setStartDelay(order[0]++ * 35L);
+                    reveal.setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f));
                     reveal.addUpdateListener(a->{
-                        LinearLayout.LayoutParams current=(LinearLayout.LayoutParams)card.getLayoutParams();
-                        current.height=(int)a.getAnimatedValue();
-                        card.setLayoutParams(current);
-                        card.setTranslationY(-dp(8)*(1f-a.getAnimatedFraction()));
+                        int bottom=(int)a.getAnimatedValue();
+                        card.setClipBounds(new Rect(0,0,w,bottom));
+                    });
+                    reveal.addListener(new android.animation.AnimatorListenerAdapter(){
+                        @Override public void onAnimationEnd(android.animation.Animator animation){card.setClipBounds(null);}
                     });
                     reveal.start();
                 });
@@ -342,6 +346,7 @@ public class MainActivity extends Activity {
                 .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f))
                 .withEndAction(()->{
                     expanded[index]=!expanded[index];
+                    animatePrayerReveal = expanded[index];
                     showPrayerScreen();
                 }).start();
         });
@@ -410,10 +415,14 @@ public class MainActivity extends Activity {
         tabs.setOrientation(LinearLayout.HORIZONTAL);
         FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-1);
         frame.addView(tabs,tp);
-        Button prayers=makeButton(s(7),Color.TRANSPARENT,c[4]);
-        Button settings=makeButton(s(4),Color.TRANSPARENT,c[4]);
-        prayers.setBackgroundColor(Color.TRANSPARENT); settings.setBackgroundColor(Color.TRANSPARENT);
-        prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
+        TextView prayers=text(s(7),18,c[4]);
+        TextView settings=text(s(4),18,c[4]);
+        prayers.setGravity(Gravity.CENTER);
+        settings.setGravity(Gravity.CENTER);
+        prayers.setBackgroundColor(Color.TRANSPARENT);
+        settings.setBackgroundColor(Color.TRANSPARENT);
+        prayers.setClickable(true); settings.setClickable(true);
+        prayers.setFocusable(true); settings.setFocusable(true);
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
         prayers.setOnClickListener(v->{
@@ -422,8 +431,10 @@ public class MainActivity extends Activity {
         settings.setOnClickListener(v->{
             if (!selected) { pendingNavigationAnimation=true; showSettingsScreen(); }
         });
-        boolean shouldAnimate=pendingNavigationAnimation;
+        boolean shouldAnimate = pendingNavigationAnimation && (lastNavigationSelected != selected);
+        boolean fromSettings = lastNavigationSelected;
         pendingNavigationAnimation=false;
+        lastNavigationSelected=selected;
         frame.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override public boolean onPreDraw() {
                 if (frame.getViewTreeObserver().isAlive()) frame.getViewTreeObserver().removeOnPreDrawListener(this);
@@ -431,11 +442,10 @@ public class MainActivity extends Activity {
                 float destination=selected?half:0f;
                 indicator.getLayoutParams().width=(int)half;
                 indicator.requestLayout();
-                indicator.setTranslationX(shouldAnimate?(selected?0f:half):destination);
+                indicator.setTranslationX(shouldAnimate?(fromSettings?half:0f):destination);
                 if (shouldAnimate) {
-                    indicator.postOnAnimation(()->indicator.animate().translationX(destination)
-                        .setDuration(460)
-                        .setInterpolator(new PathInterpolator(0.16f,0.78f,0.22f,1f)).start());
+                    indicator.animate().translationX(destination).setDuration(360)
+                        .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start();
                 }
                 return true;
             }
