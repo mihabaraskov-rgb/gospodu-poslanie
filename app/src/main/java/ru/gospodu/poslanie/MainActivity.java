@@ -8,7 +8,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.Button;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -24,7 +26,7 @@ public class MainActivity extends Activity {
 
     // 0 Russian, 1 pre-reform Russian, 2 Old Church Slavonic Cyrillic,
     // 3 Old Church Slavonic Glagolitic, 4 Church Slavonic.
-    private int language = 0, theme = 0, font = 0, textSizeChoice = 1;
+    private int language = 0, theme = 0, font = 0, textSizeChoice = 1, textWidthChoice = 1;
     private LinearLayout content;
     private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
@@ -47,6 +49,9 @@ public class MainActivity extends Activity {
     }
     private final String[] textSizeNames = {"Маленький", "Обычный", "Крупный", "Очень крупный"};
     private final int[] prayerTextSizes = {16, 18, 21, 24};
+    private final String[] textWidthNames = {"Узкая", "Обычная", "Широкая"};
+    private final int[] pageSideMargins = {34, 18, 8};
+    private static final String TEXT_WIDTH_KEY = "text_width";
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
@@ -183,6 +188,8 @@ public class MainActivity extends Activity {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
         textSizeChoice = p.getInt(TEXT_SIZE_KEY,1);
+        textWidthChoice = p.getInt(TEXT_WIDTH_KEY,1);
+        if (textWidthChoice < 0 || textWidthChoice >= textWidthNames.length) textWidthChoice = 1;
         if (textSizeChoice < 0 || textSizeChoice >= textSizeNames.length) textSizeChoice = 1;
         if (font < 0 || font >= fontNames.length) font = 0;
         if (theme < 0 || theme >= themeNames.length) theme = 0;
@@ -209,6 +216,13 @@ public class MainActivity extends Activity {
         }).setNegativeButton(s(8),null).show();
     }
 
+    private void chooseTextWidth() {
+        new AlertDialog.Builder(this).setTitle("Ширина текстовой области").setSingleChoiceItems(textWidthNames,textWidthChoice,(d,w)->{
+            textWidthChoice=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(TEXT_WIDTH_KEY,textWidthChoice).apply();
+            d.dismiss(); showSettingsScreen();
+        }).setNegativeButton(s(8),null).show();
+    }
+
     private void chooseTheme() {
         new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
             theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
@@ -218,10 +232,10 @@ public class MainActivity extends Activity {
     private void showPrayerScreen() {
         int[] c=palette();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18),0,dp(18),dp(12)); page.setBackgroundColor(c[0]);
+        page.setPadding(dp(pageSideMargins[textWidthChoice]),0,dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackgroundColor(c[0]);
         ScrollView scroll=new ScrollView(this);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(18),dp(42),dp(18),dp(28)); root.setBackgroundColor(c[0]);
+        root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackgroundColor(c[0]);
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         TextView title=text(appTitle,30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         title.setGravity(Gravity.CENTER); root.addView(title);
@@ -246,6 +260,14 @@ public class MainActivity extends Activity {
             for(int i=0;i<10;i++) addCategory(i,c);
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
+        root.post(()->animatePrayerCards(root));
+    }
+
+    private void animatePrayerCards(LinearLayout root) {
+        for (int i=0;i<root.getChildCount();i++) {
+            android.view.View v=root.getChildAt(i);
+            if ("prayer_card".equals(v.getTag())) v.animate().alpha(1f).translationY(0f).setStartDelay(35).setDuration(360).start();
+        }
     }
 
     private void addGroupLabel(String label, int[] c) {
@@ -260,14 +282,29 @@ public class MainActivity extends Activity {
         LinearLayout section=new LinearLayout(this); section.setOrientation(LinearLayout.VERTICAL);
         section.setPadding(dp(14),dp(12),dp(14),dp(5)); section.setBackground(shape(c[3],22,c[6]));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
-        Button heading = makeButton((expanded[index] ? "⌄     " : "›     ") + categories[language][index], c[3], c[1]);
-        heading.setTextSize(18);
-        heading.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
-        heading.setMinHeight(dp(52));
-        heading.setPadding(dp(12), dp(8), dp(12), dp(8));
-        heading.setBackground(shape(c[3], 15, c[6]));
-        heading.setOnClickListener(v->{expanded[index]=!expanded[index];showPrayerScreen();});
-        section.addView(heading, new LinearLayout.LayoutParams(-1, -2));
+        section.setPadding(0,0,0,0);
+        section.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout heading = new LinearLayout(this);
+        heading.setGravity(Gravity.CENTER_VERTICAL);
+        heading.setOrientation(LinearLayout.HORIZONTAL);
+        heading.setMinimumHeight(dp(62));
+        heading.setPadding(dp(16),dp(8),dp(16),dp(8));
+        heading.setBackground(shape(c[3],18,c[6]));
+        TextView arrow = text("⌄",24,c[1]);
+        arrow.setGravity(Gravity.CENTER);
+        arrow.setRotation(expanded[index] ? 180f : 0f);
+        heading.addView(arrow,new LinearLayout.LayoutParams(dp(28),-1));
+        TextView label = text(categories[language][index],18,c[1]);
+        label.setGravity(Gravity.CENTER);
+        label.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
+        heading.addView(label,new LinearLayout.LayoutParams(0,-2,1));
+        heading.setOnClickListener(v->{
+            float target=expanded[index]?0f:180f;
+            arrow.animate().rotation(target).setDuration(240).withEndAction(()->{
+                expanded[index]=!expanded[index]; showPrayerScreen();
+            }).start();
+        });
+        section.addView(heading,new LinearLayout.LayoutParams(-1,-2));
         if(!expanded[index]) return;
         ArrayList<Prayer> list=prayerData[language];
         if(index >= list.size()) {
@@ -283,8 +320,8 @@ public class MainActivity extends Activity {
         body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
-        card.setAlpha(0f); card.setTranslationY(dp(8));
-        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
+        card.setTag("prayer_card");
+        card.setAlpha(0f); card.setTranslationY(dp(18));
     }
 
     private void addSpecialThanks(int[] c) {
@@ -298,27 +335,57 @@ public class MainActivity extends Activity {
     }
     private void showSettingsScreen() {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(18),dp(42),dp(18),dp(12)); page.setBackgroundColor(c[0]);
+        page.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackgroundColor(c[0]);
         TextView title=text(s(4),28,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); title.setGravity(Gravity.CENTER); page.addView(title);
         Button lb=makeButton(s(5)+": "+languageNames[language]+"  ·  "+s(3),c[3],c[4]);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(20); page.addView(lb,lp); lb.setOnClickListener(v->chooseLanguage(false));
         Button fb=makeButton(s(6)+": "+fontNames[font]+"  ·  "+s(3),c[3],c[4]);
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2); fp.topMargin=dp(12); page.addView(fb,fp); fb.setOnClickListener(v->chooseFont());
-        content=page; addSpecialThanks(c);
+        content=page;
         Button sizeButton = makeButton("Размер текста молитв: "+textSizeNames[textSizeChoice]+"  ·  Изменить",c[3],c[4]);
         LinearLayout.LayoutParams sizeLp=new LinearLayout.LayoutParams(-1,-2); sizeLp.topMargin=dp(12); page.addView(sizeButton,sizeLp);
         sizeButton.setOnClickListener(v->chooseTextSize());
+        Button widthButton=makeButton("Ширина текста: "+textWidthNames[textWidthChoice]+"  ·  Изменить",c[3],c[4]);
+        LinearLayout.LayoutParams widthLp=new LinearLayout.LayoutParams(-1,-2); widthLp.topMargin=dp(12); page.addView(widthButton,widthLp);
+        widthButton.setOnClickListener(v->chooseTextWidth());
+        addSpecialThanks(c);
         page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
         page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
     }
     private LinearLayout makeNavigation(boolean selected,int[] c) {
-        LinearLayout nav=new LinearLayout(this); nav.setOrientation(LinearLayout.HORIZONTAL);
-        nav.setPadding(dp(8),dp(6),dp(8),dp(6)); nav.setBackground(shape(c[3],18,c[6]));
-        Button prayers=makeButton(s(7),selected?c[3]:c[5],selected?c[4]:Color.WHITE);
-        Button settings=makeButton(s(4),selected?c[5]:c[3],selected?Color.WHITE:c[4]);
-        prayers.setElevation(0f); settings.setElevation(0f); prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
-        nav.addView(prayers,new LinearLayout.LayoutParams(0,dp(48),1));
-        LinearLayout.LayoutParams sl=new LinearLayout.LayoutParams(0,dp(48),1); sl.leftMargin=dp(8); nav.addView(settings,sl);
-        prayers.setOnClickListener(v->showPrayerScreen()); settings.setOnClickListener(v->showSettingsScreen()); return nav;
+        FrameLayout frame=new FrameLayout(this);
+        frame.setBackground(shape(c[3],20,c[6]));
+        LinearLayout.LayoutParams outer=new LinearLayout.LayoutParams(-1,dp(62));
+        View indicator=new View(this);
+        indicator.setBackground(shape(c[5],18,0));
+        FrameLayout.LayoutParams ip=new FrameLayout.LayoutParams(-1,dp(50),Gravity.TOP|Gravity.LEFT);
+        ip.setMargins(dp(8),dp(6),dp(8),dp(6));
+        frame.addView(indicator,ip);
+        LinearLayout tabs=new LinearLayout(this);
+        tabs.setOrientation(LinearLayout.HORIZONTAL);
+        FrameLayout.LayoutParams tp=new FrameLayout.LayoutParams(-1,-1);
+        frame.addView(tabs,tp);
+        Button prayers=makeButton(s(7),Color.TRANSPARENT,c[4]);
+        Button settings=makeButton(s(4),Color.TRANSPARENT,c[4]);
+        prayers.setBackgroundColor(Color.TRANSPARENT); settings.setBackgroundColor(Color.TRANSPARENT);
+        prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
+        tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
+        tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
+        prayers.setOnClickListener(v->showPrayerScreen());
+        settings.setOnClickListener(v->showSettingsScreen());
+        frame.post(()->{
+            float destination=selected?frame.getWidth()/2f:0f;
+            indicator.setTranslationX(selected?0f:0f);
+            indicator.getLayoutParams().width=(frame.getWidth()-dp(16))/2;
+            indicator.requestLayout();
+            indicator.setTranslationX(0f);
+            indicator.animate().translationX(destination).setDuration(300).start();
+        });
+        return wrapNavigation(frame,outer);
     }
-}
+    private LinearLayout wrapNavigation(FrameLayout frame,LinearLayout.LayoutParams ignored) {
+        LinearLayout wrapper=new LinearLayout(this);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+        wrapper.addView(frame,new LinearLayout.LayoutParams(-1,dp(62)));
+        return wrapper;
+    }}
