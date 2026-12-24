@@ -8,6 +8,7 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
@@ -298,9 +299,9 @@ public class MainActivity extends Activity {
                 if (w<=0 || h<=0) continue;
                 card.setClipBounds(new Rect(0,0,w,0));
                 ValueAnimator reveal=ValueAnimator.ofInt(0,h);
-                reveal.setDuration(340);
+                reveal.setDuration(460);
                 reveal.setStartDelay(order[0]++ * 35L);
-                reveal.setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f));
+                reveal.setInterpolator(new PathInterpolator(0.22f,0.68f,0.18f,1f));
                 reveal.addUpdateListener(a->{
                     int bottom=(int)a.getAnimatedValue();
                     card.setClipBounds(new Rect(0,0,w,bottom));
@@ -355,8 +356,8 @@ public class MainActivity extends Activity {
                 int w=openCard.getWidth(), h=openCard.getHeight();
                 if (w<=0 || h<=0) { expanded[index]=false; showPrayerScreen(); return; }
                 ValueAnimator hide=ValueAnimator.ofInt(h,0);
-                hide.setDuration(300);
-                hide.setInterpolator(new PathInterpolator(0.35f,0f,0.8f,0.25f));
+                hide.setDuration(420);
+                hide.setInterpolator(new PathInterpolator(0.4f,0f,0.65f,0.35f));
                 hide.addUpdateListener(a->openCard.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
                 hide.addListener(new android.animation.AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(android.animation.Animator animation){
@@ -426,6 +427,9 @@ public class MainActivity extends Activity {
     private LinearLayout makeNavigation(boolean selected,int[] c) {
         FrameLayout frame=new FrameLayout(this);
         frame.setBackground(shape(c[3],20,c[6]));
+        frame.setFocusable(false);
+        frame.setFocusableInTouchMode(false);
+        if (Build.VERSION.SDK_INT >= 26) frame.setDefaultFocusHighlightEnabled(false);
         LinearLayout.LayoutParams outer=new LinearLayout.LayoutParams(-1,dp(62));
         View indicator=new View(this);
         indicator.setBackground(shape(c[5],18,0));
@@ -445,6 +449,11 @@ public class MainActivity extends Activity {
         prayers.setClickable(true); settings.setClickable(true);
         prayers.setFocusable(false); settings.setFocusable(false);
         prayers.setFocusableInTouchMode(false); settings.setFocusableInTouchMode(false);
+        if (Build.VERSION.SDK_INT >= 26) {
+            prayers.setDefaultFocusHighlightEnabled(false);
+            settings.setDefaultFocusHighlightEnabled(false);
+        }
+        prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
         prayers.setBackground(null); settings.setBackground(null);
         prayers.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
         settings.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
