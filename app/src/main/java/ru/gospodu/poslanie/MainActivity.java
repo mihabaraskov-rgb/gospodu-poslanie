@@ -20,10 +20,11 @@ public class MainActivity extends Activity {
     private static final String LANG_KEY = "language";
     private static final String THEME_KEY = "theme";
     private static final String FONT_KEY = "font";
+    private static final String TEXT_SIZE_KEY = "text_size";
 
     // 0 Russian, 1 pre-reform Russian, 2 Old Church Slavonic Cyrillic,
     // 3 Old Church Slavonic Glagolitic, 4 Church Slavonic.
-    private int language = 0, theme = 0, font = 0;
+    private int language = 0, theme = 0, font = 0, textSizeChoice = 1;
     private LinearLayout content;
     private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
@@ -44,6 +45,8 @@ public class MainActivity extends Activity {
         }
         return glagoliticTypeface;
     }
+    private final String[] textSizeNames = {"Маленький", "Обычный", "Крупный", "Очень крупный"};
+    private final int[] prayerTextSizes = {16, 18, 21, 24};
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
@@ -179,6 +182,8 @@ public class MainActivity extends Activity {
         super.onCreate(state); hideSystemBars(); preparePrayerData();
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
+        textSizeChoice = p.getInt(TEXT_SIZE_KEY,1);
+        if (textSizeChoice < 0 || textSizeChoice >= textSizeNames.length) textSizeChoice = 1;
         if (font < 0 || font >= fontNames.length) font = 0;
         if (theme < 0 || theme >= themeNames.length) theme = 0;
         if (language < 0 || language >= languageNames.length) { language = 0; chooseLanguage(true); } else showPrayerScreen();
@@ -197,6 +202,13 @@ public class MainActivity extends Activity {
             font=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(FONT_KEY,font).apply(); d.dismiss(); showSettingsScreen();
         }).setNegativeButton(s(8),null).show();
     }
+    private void chooseTextSize() {
+        new AlertDialog.Builder(this).setTitle("Размер текста молитв").setSingleChoiceItems(textSizeNames,textSizeChoice,(d,w)->{
+            textSizeChoice=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(TEXT_SIZE_KEY,textSizeChoice).apply();
+            d.dismiss(); showSettingsScreen();
+        }).setNegativeButton(s(8),null).show();
+    }
+
     private void chooseTheme() {
         new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
             theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
@@ -225,17 +237,37 @@ public class MainActivity extends Activity {
         Button themeButton=makeButton(s(2)+": "+themeNames[theme]+"  ·  "+s(3),c[3],c[4]);
         themeButton.setOnClickListener(v->chooseTheme()); root.addView(themeButton,new LinearLayout.LayoutParams(-1,-2));
         content=root;
-        for(int i=0;i<10;i++) addCategory(i,c);
+        if (language == 2 || language == 3) {
+            addGroupLabel("Текст добавлен", c);
+            addCategory(0,c);
+            addGroupLabel("Текст пока не добавлен", c);
+            for (int i=1;i<10;i++) addCategory(i,c);
+        } else {
+            for(int i=0;i<10;i++) addCategory(i,c);
+        }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
+    }
+
+    private void addGroupLabel(String label, int[] c) {
+        TextView group = text(label, 14, c[2]);
+        group.setTypeface(Typeface.create(fontFamilies[font], Typeface.BOLD));
+        group.setLetterSpacing(0.06f);
+        group.setPadding(dp(4), dp(18), dp(4), dp(2));
+        content.addView(group);
     }
 
     private void addCategory(int index,int[] c) {
         LinearLayout section=new LinearLayout(this); section.setOrientation(LinearLayout.VERTICAL);
         section.setPadding(dp(14),dp(12),dp(14),dp(5)); section.setBackground(shape(c[3],22,c[6]));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
-        TextView heading=text((expanded[index]?"⌄  ":"›  ")+categories[language][index],22,c[1]);
-        heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setPadding(dp(2),dp(4),dp(2),dp(9));
-        heading.setOnClickListener(v->{expanded[index]=!expanded[index];showPrayerScreen();}); section.addView(heading);
+        Button heading = makeButton((expanded[index] ? "⌄     " : "›     ") + categories[language][index], c[3], c[1]);
+        heading.setTextSize(18);
+        heading.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        heading.setMinHeight(dp(52));
+        heading.setPadding(dp(12), dp(8), dp(12), dp(8));
+        heading.setBackground(shape(c[3], 15, c[6]));
+        heading.setOnClickListener(v->{expanded[index]=!expanded[index];showPrayerScreen();});
+        section.addView(heading, new LinearLayout.LayoutParams(-1, -2));
         if(!expanded[index]) return;
         ArrayList<Prayer> list=prayerData[language];
         if(index >= list.size()) {
@@ -246,11 +278,13 @@ public class MainActivity extends Activity {
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
         LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
-        TextView pt=text(p.title,17,c[1]); pt.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
-        TextView body=text(p.text,18,c[4]);
+        TextView pt=text(p.title,Math.min(24, prayerTextSizes[textSizeChoice]),c[1]); pt.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
+        TextView body=text(p.text,prayerTextSizes[textSizeChoice],c[4]);
         body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
+        card.setAlpha(0f); card.setTranslationY(dp(8));
+        card.animate().alpha(1f).translationY(0f).setDuration(220).start();
     }
 
     private void addSpecialThanks(int[] c) {
@@ -270,7 +304,11 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(20); page.addView(lb,lp); lb.setOnClickListener(v->chooseLanguage(false));
         Button fb=makeButton(s(6)+": "+fontNames[font]+"  ·  "+s(3),c[3],c[4]);
         LinearLayout.LayoutParams fp=new LinearLayout.LayoutParams(-1,-2); fp.topMargin=dp(12); page.addView(fb,fp); fb.setOnClickListener(v->chooseFont());
-        content=page; addSpecialThanks(c); page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
+        content=page; addSpecialThanks(c);
+        Button sizeButton = makeButton("Размер текста молитв: "+textSizeNames[textSizeChoice]+"  ·  Изменить",c[3],c[4]);
+        LinearLayout.LayoutParams sizeLp=new LinearLayout.LayoutParams(-1,-2); sizeLp.topMargin=dp(12); page.addView(sizeButton,sizeLp);
+        sizeButton.setOnClickListener(v->chooseTextSize());
+        page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
         page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
     }
     private LinearLayout makeNavigation(boolean selected,int[] c) {
