@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private LinearLayout content;
     private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
+    private static boolean lastNavigationSelected = false;
 
     private final String[] languageNames = {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
@@ -264,9 +265,16 @@ public class MainActivity extends Activity {
     }
 
     private void animatePrayerCards(LinearLayout root) {
-        for (int i=0;i<root.getChildCount();i++) {
-            android.view.View v=root.getChildAt(i);
-            if ("prayer_card".equals(v.getTag())) v.animate().alpha(1f).translationY(0f).setStartDelay(35).setDuration(360).start();
+        animatePrayerCardsRecursive(root);
+    }
+    private void animatePrayerCardsRecursive(android.view.ViewGroup parent) {
+        for (int i=0;i<parent.getChildCount();i++) {
+            View v=parent.getChildAt(i);
+            if ("prayer_card".equals(v.getTag())) {
+                v.animate().alpha(1f).translationY(0f).setStartDelay(35).setDuration(360).start();
+            } else if (v instanceof android.view.ViewGroup) {
+                animatePrayerCardsRecursive((android.view.ViewGroup)v);
+            }
         }
     }
 
@@ -374,12 +382,13 @@ public class MainActivity extends Activity {
         prayers.setOnClickListener(v->showPrayerScreen());
         settings.setOnClickListener(v->showSettingsScreen());
         frame.post(()->{
-            float destination=selected?frame.getWidth()/2f:0f;
-            indicator.setTranslationX(selected?0f:0f);
-            indicator.getLayoutParams().width=(frame.getWidth()-dp(16))/2;
+            float half=(frame.getWidth()-dp(16))/2f;
+            float destination=selected?half:0f;
+            indicator.getLayoutParams().width=(int)half;
             indicator.requestLayout();
-            indicator.setTranslationX(0f);
-            indicator.animate().translationX(destination).setDuration(300).start();
+            indicator.setTranslationX(lastNavigationSelected?half:0f);
+            indicator.animate().translationX(destination).setDuration(320).start();
+            lastNavigationSelected=selected;
         });
         return wrapNavigation(frame,outer);
     }
