@@ -32,7 +32,12 @@ public class MainActivity extends Activity {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
         "Старославянский — глаголица", "Церковнославянский"
     };
-    private final String[] themeNames = {"Монастырская", "Тёмная"};
+    private final String[][] themeNames = {
+        {"Монастырская", "Тёмная"}, {"Монастырская", "Тёмная"},
+        {"Монастырьска", "Тьмьна"}, {"Монастырская тема", "Тёмная тема"},
+        {"Монастырская", "Тьмьна"}
+    };
+    private final String[] appTitles = {"Господу Посланіе", "Господу Посланіе", "Господу посланиѥ", "Господу Посланиѥ", "Господеви Посланіе"};
     private final String[] fontNames = {
         "Книжный", "Современный", "Лёгкий", "Компактный", "Выразительный", "Моноширинный"
     };
@@ -70,22 +75,13 @@ public class MainActivity extends Activity {
          "Источникъ", "Особая благодарность"}
     };
 
+    // Editorial navigation labels, not manuscript transcriptions.
     private final String[][] categories = {
-        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
-         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
-         "Молитва перед трапезой", "Дополнительные тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
-         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
-         "Молитва перед трапезой", "Дополнительные тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
-         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
-         "Молитва перед трапезой", "Дополнительные тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
-         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
-         "Молитва перед трапезой", "Дополнительные тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
-         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
-         "Молитва перед трапезой", "Дополнительные тексты"}
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псаломъ покаянія", "Символъ вѣры", "Молитва Богородицѣ", "Іисусова молитва", "Молитва предъ трапезою", "Дополнительные тексты"},
+        {"Молитва Господьня", "Молитва мытарꙗ", "Молитва Свѧтому Духу", "Трисвѧтоѥ", "Псалъмъ покаꙗниꙗ", "Символъ вѣры", "Молитва Богородици", "Молитва Іисусова", "Молитва прѣдъ трапезоѭ", "Прочаа молитвы"},
+        {"Разделъ 1 · молитвы", "Разделъ 2 · молитвы", "Разделъ 3 · молитвы", "Разделъ 4 · песнопѣния", "Разделъ 5 · псалмы", "Разделъ 6 · исповѣданіе", "Разделъ 7 · Богородичны", "Разделъ 8 · молитвы", "Разделъ 9 · трапеза", "Прочіи тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва ко Святому Духу", "Трисвятое", "Псалом покаянный", "Символъ вѣры", "Молитва Богородицѣ", "Молитва Іисусова", "Молитва предъ трапезою", "Прочія молитвы"}
     };
 
     private static class Prayer {
@@ -169,7 +165,7 @@ public class MainActivity extends Activity {
         }).setNegativeButton(s(8),null).show();
     }
     private void chooseTheme() {
-        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
+        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames[language],theme,(d,w)->{
             theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
         }).setNegativeButton(s(8),null).show();
     }
@@ -182,11 +178,11 @@ public class MainActivity extends Activity {
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(18),dp(42),dp(18),dp(28)); root.setBackgroundColor(c[0]);
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        TextView title=text("Господу Посланіе",30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
+        TextView title=text(appTitles[language],30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         title.setGravity(Gravity.CENTER); root.addView(title);
         TextView greeting=text(s(1),16,c[2]); greeting.setGravity(Gravity.CENTER);
         greeting.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL)); greeting.setPadding(dp(10),dp(10),dp(10),dp(14)); root.addView(greeting);
-        Button themeButton=makeButton(s(2)+": "+themeNames[theme]+"  ·  "+s(3),c[3],c[4]);
+        Button themeButton=makeButton(s(2)+": "+themeNames[language][theme]+"  ·  "+s(3),c[3],c[4]);
         themeButton.setOnClickListener(v->chooseTheme()); root.addView(themeButton,new LinearLayout.LayoutParams(-1,-2));
         content=root;
         for(int i=0;i<10;i++) addCategory(i,c);
@@ -203,7 +199,7 @@ public class MainActivity extends Activity {
         if(!expanded[index]) return;
         if(language==2 || language==3) {
             TextView note=text(s(12),16,c[2]); note.setPadding(dp(4),dp(4),dp(4),dp(12)); section.addView(note);
-            TextView source=text(s(13)+": "+(language==3?"Евхологий Синайский, глаголический памятник XI века":"Старославянские кириллические памятники; требуется сверка чтения"),13,c[2]);
+            TextView source=text(s(13)+": "+(language==3?"Евхологий Синайский (рукопись XI века); рубрики выше редакторские, не чтение рукописи":"Старославянские кириллические памятники; требуется сверка чтения"),13,c[2]);
             section.addView(source); return;
         }
         ArrayList<Prayer> list=prayerData[language];
@@ -228,7 +224,7 @@ public class MainActivity extends Activity {
         TextView heading=text((specialThanksExpanded?"⌄  ":"›  ")+s(14),22,c[1]);
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
-        if(specialThanksExpanded) section.addView(text("Разработка приложения и проверка текстов.",16,c[4]));
+        if(specialThanksExpanded) section.addView(text("Разработка приложения и проверка источников.",16,c[4]));
     }
     private void showSettingsScreen() {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
