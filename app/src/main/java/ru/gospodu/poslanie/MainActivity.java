@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
     private LinearLayout content;
     private boolean[] expanded = new boolean[10];
     private boolean specialThanksExpanded = false;
-    private static boolean lastNavigationSelected = false;
+    private boolean pendingNavigationAnimation = false;
 
     private final String[] languageNames = {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
@@ -284,10 +284,12 @@ public class MainActivity extends Activity {
                 order[0]++;
                 v.animate().cancel();
                 v.setAlpha(0f);
-                v.setTranslationY(dp(20));
-                v.animate().alpha(1f).translationY(0f)
-                    .setStartDelay(delay).setDuration(520)
-                    .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f)).start();
+                v.setTranslationY(0f);
+                v.setPivotY(0f);
+                v.setScaleY(0f);
+                v.animate().alpha(1f).scaleY(1f)
+                    .setStartDelay(delay).setDuration(560)
+                    .setInterpolator(new PathInterpolator(0.12f,0.82f,0.18f,1f)).start();
             } else if (v instanceof android.view.ViewGroup) {
                 animatePrayerCardsRecursive((android.view.ViewGroup)v, order);
             }
@@ -307,13 +309,13 @@ public class MainActivity extends Activity {
         section.setPadding(dp(14),dp(12),dp(14),dp(5)); section.setBackground(shape(c[3],22,c[6]));
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
         section.setPadding(0,0,0,0);
-        section.setBackgroundColor(Color.TRANSPARENT);
+        section.setBackground(shape(c[3],18,c[6]));
         LinearLayout heading = new LinearLayout(this);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setOrientation(LinearLayout.HORIZONTAL);
         heading.setMinimumHeight(dp(62));
         heading.setPadding(dp(16),dp(8),dp(16),dp(8));
-        heading.setBackground(shape(c[3],18,c[6]));
+        heading.setBackgroundColor(Color.TRANSPARENT);
         TextView arrow = text("›",27,c[1]);
         arrow.setGravity(Gravity.CENTER);
         arrow.setRotation(expanded[index] ? 90f : 0f);
@@ -341,15 +343,17 @@ public class MainActivity extends Activity {
         }
         Prayer p=list.get(index);
         LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
-        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
+        card.setPadding(dp(44),dp(2),dp(18),dp(18));
+        card.setBackgroundColor(Color.TRANSPARENT);
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2);
+        cp.topMargin=0; cp.bottomMargin=0; section.addView(card,cp);
         TextView pt=text(p.title,Math.min(24, prayerTextSizes[textSizeChoice]),c[1]); pt.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
         TextView body=text(p.text,prayerTextSizes[textSizeChoice],c[4]);
         body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
         card.setTag("prayer_card");
-        card.setAlpha(0f); card.setTranslationY(dp(18));
+        card.setAlpha(0f); card.setTranslationY(0f); card.setPivotY(0f); card.setScaleY(0f);
     }
 
     private void addSpecialThanks(int[] c) {
@@ -399,22 +403,24 @@ public class MainActivity extends Activity {
         prayers.setStateListAnimator(null); settings.setStateListAnimator(null);
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
-        prayers.setOnClickListener(v->showPrayerScreen());
-        settings.setOnClickListener(v->showSettingsScreen());
-        boolean previousSelection = lastNavigationSelected;
-        lastNavigationSelected = selected;
+        prayers.setOnClickListener(v->{
+            if (selected) { pendingNavigationAnimation=true; showPrayerScreen(); }
+        });
+        settings.setOnClickListener(v->{
+            if (!selected) { pendingNavigationAnimation=true; showSettingsScreen(); }
+        });
+        boolean shouldAnimate=pendingNavigationAnimation;
+        pendingNavigationAnimation=false;
         frame.post(()->{
             float half=(frame.getWidth()-dp(16))/2f;
             float destination=selected?half:0f;
-            float start=previousSelection?half:0f;
             indicator.getLayoutParams().width=(int)half;
             indicator.requestLayout();
-            indicator.setTranslationX(start);
-            if (previousSelection != selected) {
+            indicator.setTranslationX(destination);
+            if (shouldAnimate) {
+                indicator.setTranslationX(selected?0f:half);
                 indicator.animate().translationX(destination).setDuration(420)
-                    .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f)).start();
-            } else {
-                indicator.setTranslationX(destination);
+                    .setInterpolator(new PathInterpolator(0.12f,0.82f,0.18f,1f)).start();
             }
         });
         return wrapNavigation(frame,outer);
