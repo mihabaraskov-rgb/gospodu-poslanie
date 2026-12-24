@@ -11,6 +11,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.animation.PathInterpolator;
+import android.animation.ValueAnimator;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -280,16 +281,26 @@ public class MainActivity extends Activity {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
             if ("prayer_card".equals(v.getTag())) {
-                long delay = order[0] * 55L;
-                order[0]++;
-                v.animate().cancel();
-                v.setAlpha(0f);
-                v.setTranslationY(0f);
-                v.setPivotY(0f);
-                v.setScaleY(0f);
-                v.animate().alpha(1f).scaleY(1f)
-                    .setStartDelay(delay).setDuration(560)
-                    .setInterpolator(new PathInterpolator(0.12f,0.82f,0.18f,1f)).start();
+                final LinearLayout card=(LinearLayout)v;
+                card.post(()->{
+                    int fullHeight=card.getHeight();
+                    if (fullHeight<=0) return;
+                    LinearLayout.LayoutParams lp=(LinearLayout.LayoutParams)card.getLayoutParams();
+                    lp.height=0; card.setLayoutParams(lp);
+                    card.setAlpha(1f);
+                    card.setTranslationY(-dp(8));
+                    ValueAnimator reveal=ValueAnimator.ofInt(0,fullHeight);
+                    reveal.setDuration(460);
+                    reveal.setStartDelay(order[0]++ * 45L);
+                    reveal.setInterpolator(new PathInterpolator(0.16f,0.78f,0.22f,1f));
+                    reveal.addUpdateListener(a->{
+                        LinearLayout.LayoutParams current=(LinearLayout.LayoutParams)card.getLayoutParams();
+                        current.height=(int)a.getAnimatedValue();
+                        card.setLayoutParams(current);
+                        card.setTranslationY(-dp(8)*(1f-a.getAnimatedFraction()));
+                    });
+                    reveal.start();
+                });
             } else if (v instanceof android.view.ViewGroup) {
                 animatePrayerCardsRecursive((android.view.ViewGroup)v, order);
             }
@@ -353,7 +364,9 @@ public class MainActivity extends Activity {
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
         card.setTag("prayer_card");
-        card.setAlpha(0f); card.setTranslationY(0f); card.setPivotY(0f); card.setScaleY(0f);
+        card.setAlpha(1f);
+        section.setClipChildren(true);
+        section.setClipToPadding(true);
     }
 
     private void addSpecialThanks(int[] c) {
@@ -411,16 +424,20 @@ public class MainActivity extends Activity {
         });
         boolean shouldAnimate=pendingNavigationAnimation;
         pendingNavigationAnimation=false;
-        frame.post(()->{
-            float half=(frame.getWidth()-dp(16))/2f;
-            float destination=selected?half:0f;
-            indicator.getLayoutParams().width=(int)half;
-            indicator.requestLayout();
-            indicator.setTranslationX(destination);
-            if (shouldAnimate) {
-                indicator.setTranslationX(selected?0f:half);
-                indicator.animate().translationX(destination).setDuration(420)
-                    .setInterpolator(new PathInterpolator(0.12f,0.82f,0.18f,1f)).start();
+        frame.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (frame.getViewTreeObserver().isAlive()) frame.getViewTreeObserver().removeOnPreDrawListener(this);
+                float half=(frame.getWidth()-dp(16))/2f;
+                float destination=selected?half:0f;
+                indicator.getLayoutParams().width=(int)half;
+                indicator.requestLayout();
+                indicator.setTranslationX(shouldAnimate?(selected?0f:half):destination);
+                if (shouldAnimate) {
+                    indicator.postOnAnimation(()->indicator.animate().translationX(destination)
+                        .setDuration(460)
+                        .setInterpolator(new PathInterpolator(0.16f,0.78f,0.22f,1f)).start());
+                }
+                return true;
             }
         });
         return wrapNavigation(frame,outer);
