@@ -214,7 +214,6 @@ public class MainActivity extends Activity {
             TextView note=text(s(12),16,c[2]); note.setPadding(dp(4),dp(4),dp(4),dp(12)); section.addView(note);
             if (language == 3) {
                 TextView fontNote = text("Образец знаков набран встроенным шрифтом Noto Sans Glagolitic. Это демонстрация письма, не молитвенный текст.", 13, c[2]);
-                fontNote.setTypeface(glagoliticFont());
                 fontNote.setPadding(dp(4), 0, dp(4), dp(8));
                 section.addView(fontNote);
             }
