@@ -71,21 +71,21 @@ public class MainActivity extends Activity {
     };
 
     private final String[][] categories = {
-        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
-         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
-         "Иисусова молитва", "Молитвы перед трапезой"},
-        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
-         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
-         "Иисусова молитва", "Молитвы перед трапезой"},
-        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
-         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
-         "Иисусова молитва", "Молитвы перед трапезой"},
-        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
-         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
-         "Иисусова молитва", "Молитвы перед трапезой"},
-        {"Молитва Господня", "Утреннее правило", "Молитва Святому Духу", "Трисвятое",
-         "Покаянная молитва", "Псалом покаяния", "Символ веры", "Молитва Богородице",
-         "Иисусова молитва", "Молитвы перед трапезой"}
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
+         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
+         "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
+         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
+         "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
+         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
+         "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
+         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
+         "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое",
+         "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва",
+         "Молитва перед трапезой", "Дополнительные тексты"}
     };
 
     private static class Prayer {
@@ -206,16 +206,18 @@ public class MainActivity extends Activity {
             section.addView(source); return;
         }
         ArrayList<Prayer> list=prayerData[language];
-        if(list.isEmpty()) { section.addView(text(s(12),16,c[2])); return; }
-        for(Prayer p:list) {
-            LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
-            card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
-            LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
-            TextView pt=text(p.title,17,c[1]); pt.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
-            TextView body=text(p.text,18,c[4]); body.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL));
-            body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
-            TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
+        if(index >= list.size()) {
+            section.addView(text(s(12),16,c[2]));
+            return;
         }
+        Prayer p=list.get(index);
+        LinearLayout card=new LinearLayout(this); card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(14),dp(13),dp(14),dp(13)); card.setBackground(shape(c[0],18,c[6]));
+        LinearLayout.LayoutParams cp=new LinearLayout.LayoutParams(-1,-2); cp.bottomMargin=dp(9); section.addView(card,cp);
+        TextView pt=text(p.title,17,c[1]); pt.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
+        TextView body=text(p.text,18,c[4]); body.setTypeface(Typeface.create(fontFamilies[font],Typeface.NORMAL));
+        body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
+        TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
     }
 
     private void addSpecialThanks(int[] c) {
