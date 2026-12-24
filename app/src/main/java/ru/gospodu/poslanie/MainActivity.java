@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
+import android.graphics.Outline;
+import android.view.ViewOutlineProvider;
 import android.os.Bundle;
 import android.os.Build;
 import android.view.Gravity;
@@ -288,6 +290,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void setRoundedRevealClip(android.view.ViewGroup section, int visibleHeight) {
+        final int clipHeight = Math.max(0, visibleHeight);
+        section.setClipToOutline(true);
+        section.setOutlineProvider(new ViewOutlineProvider() {
+            @Override public void getOutline(View view, Outline outline) {
+                int bottom = Math.min(view.getHeight(), clipHeight);
+                outline.setRoundRect(0, 0, view.getWidth(), bottom, dp(18));
+            }
+        });
+        section.invalidateOutline();
+    }
+
+    private void clearRoundedRevealClip(android.view.ViewGroup section) {
+        section.setClipToOutline(false);
+        section.setOutlineProvider(null);
+        section.invalidateOutline();
+    }
+
     private void animatePrayerCards(LinearLayout root) {
         int[] order = {0};
         animatePrayerCardsRecursive(root, order);
@@ -301,14 +321,14 @@ public class MainActivity extends Activity {
                 View header=section.getChildAt(0);
                 int headerBottom=header==null?0:header.getBottom();
                 if (w<=0 || h<=headerBottom) continue;
-                section.setClipBounds(new Rect(0,0,w,headerBottom));
+                setRoundedRevealClip(section,headerBottom);
                 ValueAnimator reveal=ValueAnimator.ofInt(headerBottom,h);
                 reveal.setDuration(440);
                 reveal.setStartDelay(order[0]++ * 25L);
                 reveal.setInterpolator(new PathInterpolator(0.22f,0.68f,0.18f,1f));
-                reveal.addUpdateListener(a->section.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
+                reveal.addUpdateListener(a->setRoundedRevealClip(section,(int)a.getAnimatedValue()));
                 reveal.addListener(new android.animation.AnimatorListenerAdapter(){
-                    @Override public void onAnimationEnd(android.animation.Animator animation){section.setClipBounds(null);}
+                    @Override public void onAnimationEnd(android.animation.Animator animation){clearRoundedRevealClip(section);}
                 });
                 reveal.start();
             } else if (v instanceof android.view.ViewGroup) {
@@ -360,10 +380,10 @@ public class MainActivity extends Activity {
                 ValueAnimator hide=ValueAnimator.ofInt(h,headerBottom);
                 hide.setDuration(440);
                 hide.setInterpolator(new PathInterpolator(0.4f,0f,0.65f,0.35f));
-                hide.addUpdateListener(a->section.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
+                hide.addUpdateListener(a->setRoundedRevealClip(section,(int)a.getAnimatedValue()));
                 hide.addListener(new android.animation.AnimatorListenerAdapter(){
                     @Override public void onAnimationEnd(android.animation.Animator animation){
-                        section.setClipBounds(null);
+                        clearRoundedRevealClip(section);
                         expanded[index]=false; animatingCategoryIndex=-1; showPrayerScreen();
                     }
                 });
@@ -462,19 +482,17 @@ public class MainActivity extends Activity {
         settings.setOnFocusChangeListener((v,hasFocus)->{v.setBackground(null); v.setForeground(null);});
         tabs.setClickable(false);
         tabs.setFocusable(false);
-        prayers.setOnTouchListener((v,event)->{
-            if (event.getAction()==android.view.MotionEvent.ACTION_UP) {
-                if (selected) { pendingNavigationAnimation=true; showPrayerScreen(); }
-                else { pendingNavigationAnimation=true; showSettingsScreen(); }
-            }
-            return true;
+        prayers.setForeground(null);
+        settings.setForeground(null);
+        prayers.setOnClickListener(v->{
+            if (selected) return;
+            pendingNavigationAnimation=true;
+            showPrayerScreen();
         });
-        settings.setOnTouchListener((v,event)->{
-            if (event.getAction()==android.view.MotionEvent.ACTION_UP) {
-                if (!selected) { pendingNavigationAnimation=true; showSettingsScreen(); }
-                else { pendingNavigationAnimation=true; showPrayerScreen(); }
-            }
-            return true;
+        settings.setOnClickListener(v->{
+            if (!selected) return;
+            pendingNavigationAnimation=true;
+            showSettingsScreen();
         });
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
