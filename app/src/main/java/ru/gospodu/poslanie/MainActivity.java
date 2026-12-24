@@ -37,6 +37,8 @@ public class MainActivity extends Activity {
     private boolean pendingNavigationAnimation = false;
     private boolean lastNavigationSelected = false;
     private boolean animatePrayerReveal = false;
+    private int prayerScrollY = 0;
+    private int animatingCategoryIndex = -1;
 
     private final String[] languageNames = {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
@@ -243,6 +245,9 @@ public class MainActivity extends Activity {
         ScrollView scroll=new ScrollView(this);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackgroundColor(c[0]);
+        scroll.setFillViewport(false);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->prayerScrollY=y);
         scroll.addView(root,new ScrollView.LayoutParams(-1,-2)); page.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
         TextView title=text(appTitle,30,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         title.setGravity(Gravity.CENTER); root.addView(title);
@@ -267,6 +272,7 @@ public class MainActivity extends Activity {
             for(int i=0;i<10;i++) addCategory(i,c);
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
+        scroll.post(()->scroll.scrollTo(0,prayerScrollY));
         if (animatePrayerReveal) {
             animatePrayerReveal = false;
             root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
@@ -286,7 +292,7 @@ public class MainActivity extends Activity {
     private void animatePrayerCardsRecursive(android.view.ViewGroup parent, int[] order) {
         for (int i=0;i<parent.getChildCount();i++) {
             View v=parent.getChildAt(i);
-            if ("prayer_card".equals(v.getTag())) {
+            if (("prayer_card_"+animatingCategoryIndex).equals(v.getTag())) {
                 final View card=v;
                 int w=card.getWidth(), h=card.getHeight();
                 if (w<=0 || h<=0) continue;
@@ -338,15 +344,32 @@ public class MainActivity extends Activity {
         label.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD));
         heading.addView(label,new LinearLayout.LayoutParams(0,-2,1));
         heading.setOnClickListener(v->{
-            float target=expanded[index]?0f:90f;
+            boolean closing=expanded[index];
+            float target=closing?0f:90f;
             arrow.animate().rotation(target)
-                .setDuration(420)
-                .setInterpolator(new PathInterpolator(0.18f,0.72f,0.22f,1f))
-                .withEndAction(()->{
-                    expanded[index]=!expanded[index];
-                    animatePrayerReveal = expanded[index];
-                    showPrayerScreen();
-                }).start();
+                .setDuration(360)
+                .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start();
+            if (closing) {
+                View openCard=section.findViewWithTag("prayer_card_"+index);
+                if (openCard==null) { expanded[index]=false; showPrayerScreen(); return; }
+                int w=openCard.getWidth(), h=openCard.getHeight();
+                if (w<=0 || h<=0) { expanded[index]=false; showPrayerScreen(); return; }
+                ValueAnimator hide=ValueAnimator.ofInt(h,0);
+                hide.setDuration(300);
+                hide.setInterpolator(new PathInterpolator(0.35f,0f,0.8f,0.25f));
+                hide.addUpdateListener(a->openCard.setClipBounds(new Rect(0,0,w,(int)a.getAnimatedValue())));
+                hide.addListener(new android.animation.AnimatorListenerAdapter(){
+                    @Override public void onAnimationEnd(android.animation.Animator animation){
+                        expanded[index]=false; animatingCategoryIndex=-1; showPrayerScreen();
+                    }
+                });
+                hide.start();
+            } else {
+                expanded[index]=true;
+                animatingCategoryIndex=index;
+                animatePrayerReveal=true;
+                showPrayerScreen();
+            }
         });
         section.addView(heading,new LinearLayout.LayoutParams(-1,-2));
         if(!expanded[index]) return;
@@ -366,7 +389,7 @@ public class MainActivity extends Activity {
         body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
         body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
-        card.setTag("prayer_card");
+        card.setTag("prayer_card_"+index);
         card.setAlpha(1f);
         section.setClipChildren(true);
         section.setClipToPadding(true);
@@ -420,7 +443,11 @@ public class MainActivity extends Activity {
         prayers.setBackgroundColor(Color.TRANSPARENT);
         settings.setBackgroundColor(Color.TRANSPARENT);
         prayers.setClickable(true); settings.setClickable(true);
-        prayers.setFocusable(true); settings.setFocusable(true);
+        prayers.setFocusable(false); settings.setFocusable(false);
+        prayers.setFocusableInTouchMode(false); settings.setFocusableInTouchMode(false);
+        prayers.setBackground(null); settings.setBackground(null);
+        prayers.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
+        settings.setOnFocusChangeListener((v,hasFocus)->v.setBackgroundColor(Color.TRANSPARENT));
         tabs.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
         tabs.addView(settings,new LinearLayout.LayoutParams(0,-1,1));
         prayers.setOnClickListener(v->{
@@ -440,10 +467,13 @@ public class MainActivity extends Activity {
                 float destination=selected?half:0f;
                 indicator.getLayoutParams().width=(int)half;
                 indicator.requestLayout();
-                indicator.setTranslationX(shouldAnimate?(fromSettings?half:0f):destination);
+                indicator.setBackground(shape(c[5],18,0));
+                indicator.setTranslationX(destination);
+                indicator.setAlpha(1f);
                 if (shouldAnimate) {
-                    indicator.animate().translationX(destination).setDuration(360)
-                        .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start();
+                    indicator.setTranslationX(fromSettings?half:0f);
+                    indicator.postOnAnimation(()->indicator.animate().translationX(destination).setDuration(360)
+                        .setInterpolator(new PathInterpolator(0.20f,0.72f,0.28f,1f)).start());
                 }
                 return true;
             }
