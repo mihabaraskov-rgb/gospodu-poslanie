@@ -642,7 +642,7 @@ public class MainActivity extends Activity {
         TextView heading=text((specialThanksExpanded?"⌄  ":"›  ")+s(14),22,c[1]);
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
-        if(specialThanksExpanded) section.addView(text("Разработка приложения и проверка источников.",16,c[4]));
+        if(specialThanksExpanded) section.addView(text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: Огрызок.\nПопавшие по блату:\n\nКакой то мужик, случайно попал, я его даже не знаю:\nСтепаныч",16,c[4]));
     }
     private void showSettingsScreen() {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
