@@ -277,17 +277,18 @@ public class MainActivity extends Activity {
         }
         page.addView(makeNavigation(false,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
         restoringPrayerScreen=true;
-        scroll.post(()->{ scroll.scrollTo(0,prayerScrollY); restoringPrayerScreen=false; });
-        if (animatePrayerReveal) {
-            animatePrayerReveal = false;
-            root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-                @Override public boolean onPreDraw() {
-                    if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
-                    animatePrayerCards(root);
-                    return true;
-                }
-            });
-        }
+        final boolean runRevealAnimation = animatePrayerReveal;
+        animatePrayerReveal = false;
+        root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override public boolean onPreDraw() {
+                if (root.getViewTreeObserver().isAlive()) root.getViewTreeObserver().removeOnPreDrawListener(this);
+                // Restore the previous scroll position before the first frame is drawn.
+                scroll.scrollTo(0, prayerScrollY);
+                restoringPrayerScreen=false;
+                if (runRevealAnimation) animatePrayerCards(root);
+                return true;
+            }
+        });
     }
 
     private void setRoundedRevealClip(android.view.ViewGroup section, int visibleHeight) {
@@ -490,16 +491,14 @@ public class MainActivity extends Activity {
         prayers.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         settings.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         prayers.setOnClickListener(v->{
-            if (!selected) {
-                pendingNavigationAnimation=false;
-                showPrayerScreen();
-            }
+            if (selected) return;
+            pendingNavigationAnimation=false;
+            showPrayerScreen();
         });
         settings.setOnClickListener(v->{
-            if (selected) {
-                pendingNavigationAnimation=false;
-                showSettingsScreen();
-            }
+            if (!selected) return;
+            pendingNavigationAnimation=false;
+            showSettingsScreen();
         });
 
         bar.addView(prayers,new LinearLayout.LayoutParams(0,-1,1));
