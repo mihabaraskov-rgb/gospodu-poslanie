@@ -25,6 +25,11 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.VideoView;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.IOException;
 
 import java.util.ArrayList;
 
@@ -253,7 +258,6 @@ public class MainActivity extends Activity {
             prideThemeUnlocked = true;
             p.edit().putBoolean("pride_theme_unlocked", true).apply();
         }
-        if (theme == 2 && !prideThemeUnlocked) theme = 0;
         textSizeChoice = p.getInt(TEXT_SIZE_KEY,1);
         textWidthChoice = p.getInt(TEXT_WIDTH_KEY,1);
         if (textWidthChoice < 0 || textWidthChoice >= textWidthNames.length) textWidthChoice = 1;
@@ -294,11 +298,49 @@ public class MainActivity extends Activity {
     }
 
     private void chooseTheme() {
-        String[] availableThemes = prideThemeUnlocked ? themeNames : new String[]{themeNames[0],themeNames[1]};
-        int selectedTheme = theme < availableThemes.length ? theme : 0;
-        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(availableThemes,selectedTheme,(d,w)->{
-            theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
+        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
+            d.dismiss();
+            if (w == 2 && language != 5) { playPrideIntro(); return; }
+            theme=w;
+            getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply();
+            showPrayerScreen();
         }).setNegativeButton(s(8),null).show();
+    }
+
+    private void playPrideIntro() {
+        try {
+            File videoFile = new File(getCacheDir(), "pride_intro.mp4");
+            if (!videoFile.exists() || videoFile.length() == 0) {
+                try (InputStream in = getAssets().open("pride_intro.mp4");
+                     FileOutputStream out = new FileOutputStream(videoFile)) {
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+                }
+            }
+            VideoView video = new VideoView(this);
+            video.setVideoPath(videoFile.getAbsolutePath());
+            LinearLayout container = new LinearLayout(this);
+            container.setOrientation(LinearLayout.VERTICAL);
+            container.setPadding(dp(8),dp(8),dp(8),dp(8));
+            container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                .setTitle("ЛГБТ-тема")
+                .setView(container)
+                .setPositiveButton("Закрыть",null)
+                .create();
+            dialog.setOnDismissListener(d -> video.stopPlayback());
+            dialog.show();
+            video.setOnPreparedListener(player -> video.start());
+            video.setOnErrorListener((player,what,extra)->{
+                new AlertDialog.Builder(this).setMessage("Не удалось воспроизвести видео.")
+                    .setPositiveButton("ОК",null).show();
+                return true;
+            });
+        } catch (IOException error) {
+            new AlertDialog.Builder(this).setMessage("Видео pride_intro.mp4 не найдено в ресурсах приложения.")
+                .setPositiveButton("ОК",null).show();
+        }
     }
 
     private void showPrayerScreen() {
@@ -481,7 +523,14 @@ public class MainActivity extends Activity {
         TextView pt=text(p.title,Math.min(24, prayerTextSizes[textSizeChoice]),c[1]); pt.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.BOLD)); card.addView(pt);
         TextView body=text(p.text,prayerTextSizes[textSizeChoice],c[4]);
         body.setTypeface(language == 3 ? glagoliticFont() : Typeface.create(fontFamilies[font],Typeface.NORMAL));
-        body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false); body.setPadding(0,dp(7),0,dp(8)); card.addView(body);
+        body.setLineSpacing(dp(4),1.0f); body.setIncludeFontPadding(false);
+        if (language == 5) {
+            body.setPadding(dp(12),dp(10),dp(12),dp(10));
+            body.setBackground(shape(0xC0181820,14,0));
+        } else {
+            body.setPadding(0,dp(7),0,dp(8));
+        }
+        card.addView(body);
         TextView src=text(s(13)+": "+p.source,12,c[2]); card.addView(src);
         card.setTag("prayer_card_"+index);
         card.setAlpha(1f);
