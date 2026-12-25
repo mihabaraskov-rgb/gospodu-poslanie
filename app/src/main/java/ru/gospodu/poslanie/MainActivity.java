@@ -31,6 +31,11 @@ import android.widget.Toast;
 import android.net.Uri;
 
 import java.util.ArrayList;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends Activity {
     private static final String PREFS = "prayerbook_settings";
@@ -249,7 +254,7 @@ public class MainActivity extends Activity {
     @Override public void onWindowFocusChanged(boolean hasFocus) { super.onWindowFocusChanged(hasFocus); if (hasFocus) hideSystemBars(); }
 
     @Override public void onCreate(Bundle state) {
-        super.onCreate(state); hideSystemBars(); preparePrayerData();
+        super.onCreate(state); hideSystemBars(); preparePrayerData(); preloadIntroVideos();
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
         prideThemeUnlocked = p.getBoolean("pride_theme_unlocked", false);
@@ -312,6 +317,52 @@ public class MainActivity extends Activity {
         }).setNegativeButton(s(8),null).show();
     }
 
+    private volatile boolean introVideosPreloading = false;
+
+    private void preloadIntroVideos() {
+        if (introVideosPreloading) return;
+        introVideosPreloading = true;
+        new Thread(() -> {
+            try {
+                downloadIntroVideo("pride_intro.mp4");
+                downloadIntroVideo("old_russian_intro.mp4");
+            } finally {
+                introVideosPreloading = false;
+            }
+        }, "intro-video-preload").start();
+    }
+
+    private void downloadIntroVideo(String fileName) {
+        File target = new File(getCacheDir(), fileName);
+        if (target.isFile() && target.length() > 0) return;
+        File temporary = new File(getCacheDir(), fileName + ".part");
+        HttpURLConnection connection = null;
+        try {
+            URL url = new URL("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/" + fileName);
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setConnectTimeout(7000);
+            connection.setReadTimeout(10000);
+            connection.setInstanceFollowRedirects(true);
+            connection.setRequestProperty("User-Agent", "Gospodu-Poslanie-Android");
+            connection.connect();
+            if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) return;
+            try (InputStream input = connection.getInputStream(); FileOutputStream output = new FileOutputStream(temporary)) {
+                byte[] buffer = new byte[16384];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                output.flush();
+            }
+            if (temporary.length() > 0) {
+                if (target.exists()) target.delete();
+                temporary.renameTo(target);
+            }
+        } catch (Exception ignored) {
+            temporary.delete();
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+    }
+
     private FrameLayout activeVideoOverlay;
     private int introResetTapCount = 0;
 
@@ -324,7 +375,12 @@ public class MainActivity extends Activity {
         overlay.setClickable(true);
 
         VideoView video = new VideoView(this);
-        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/" + fileName));
+        File cachedVideo = new File(getCacheDir(), fileName);
+        if (cachedVideo.isFile() && cachedVideo.length() > 0) {
+            video.setVideoURI(Uri.fromFile(cachedVideo));
+        } else {
+            video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/" + fileName));
+        }
         overlay.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
 
         LinearLayout loading = new LinearLayout(this);
