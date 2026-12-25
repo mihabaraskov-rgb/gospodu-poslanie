@@ -592,6 +592,13 @@ public class MainActivity extends Activity {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
         page.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
         TextView title=text(s(4),28,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); title.setGravity(Gravity.CENTER); page.addView(title);
+        title.setOnClickListener(v->{
+            introResetTapCount++;
+            if (introResetTapCount >= 10) {
+                introResetTapCount=0;
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putBoolean("old_russian_intro_seen",false).apply();
+            }
+        });
         Button lb=makeButton(s(5)+": "+languageNames[language]+"  ·  "+s(3),c[3],c[4]);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(20); page.addView(lb,lp); lb.setOnClickListener(v->chooseLanguage(false));
         Button fb=makeButton(s(6)+": "+fontNames[font]+"  ·  "+s(3),c[3],c[4]);
@@ -603,18 +610,6 @@ public class MainActivity extends Activity {
         Button widthButton=makeButton("Ширина текста: "+textWidthNames[textWidthChoice]+"  ·  Изменить",c[3],c[4]);
         LinearLayout.LayoutParams widthLp=new LinearLayout.LayoutParams(-1,-2); widthLp.topMargin=dp(12); page.addView(widthButton,widthLp);
         widthButton.setOnClickListener(v->chooseTextWidth());
-        Button introButton=makeButton("Вступление",c[3],c[4]);
-        LinearLayout.LayoutParams introLp=new LinearLayout.LayoutParams(-1,-2); introLp.topMargin=dp(12); page.addView(introButton,introLp);
-        introButton.setOnClickListener(v->{
-            introResetTapCount++;
-            if (introResetTapCount >= 10) {
-                introResetTapCount=0;
-                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putBoolean("old_russian_intro_seen",false).apply();
-                Toast.makeText(this,"Пасхалка сброшена. Выберите исторический язык, чтобы снова увидеть вступление.",Toast.LENGTH_LONG).show();
-            } else {
-                Toast.makeText(this,"Ещё "+(10-introResetTapCount)+" нажатий",Toast.LENGTH_SHORT).show();
-            }
-        });
         addSpecialThanks(c);
         page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
         page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
