@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
         "Старославянский — глаголица", "Церковнославянский"
     };
     // Theme names and the app brand are product UI, not historical source text.
-    private final String[] themeNames = {"Монастырская", "Тёмная", "Радужная (временно)"};
+    private final String[] themeNames = {"Монастырская", "Тёмная", "ЛГБТ (временно)"};
     private final String appTitle = "Господу Посланіе";
     private Typeface glagoliticTypeface;
 
@@ -188,15 +188,15 @@ public class MainActivity extends Activity {
         return d;
     }
     private Drawable prideFlagBackground() {
-        final int[] stripes = {0xFFE40303,0xFFFF8C00,0xFFFFED00,0xFF008026,0xFF004DFF,0xFF750787};
+        final int[] stripes = {0xFF078D70,0xFF26CEAA,0xFF98E8C1,0xFFFFFFFF,0xFF7BADE2,0xFF4A6FE3,0xFF3D1A78};
         return new Drawable() {
             private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
             @Override public void draw(Canvas canvas) {
                 android.graphics.Rect b = getBounds();
-                float stripeHeight = b.height() / 6f;
+                float stripeHeight = b.height() / (float)stripes.length;
                 for (int i=0;i<stripes.length;i++) {
                     paint.setColor(stripes[i]);
-                    paint.setAlpha(150);
+                    paint.setAlpha(255);
                     canvas.drawRect(b.left,b.top+i*stripeHeight,b.right,
                         i==5?b.bottom:b.top+(i+1)*stripeHeight,paint);
                 }
@@ -278,7 +278,7 @@ public class MainActivity extends Activity {
         page.setPadding(dp(pageSideMargins[textWidthChoice]),0,dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
         ScrollView scroll=new ScrollView(this);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
+        root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackgroundColor(Color.TRANSPARENT);
         scroll.setFillViewport(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->{ if (!restoringPrayerScreen) prayerScrollY=y; });
@@ -382,7 +382,7 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams sp=new LinearLayout.LayoutParams(-1,-2); sp.topMargin=dp(14); content.addView(section,sp);
         section.setPadding(0,0,0,0);
         section.setTag("prayer_section_"+index);
-        section.setBackground(shape(c[3],18,c[6]));
+        section.setBackground(theme == 2 ? new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT) : shape(c[3],18,c[6]));
         LinearLayout heading = new LinearLayout(this);
         heading.setGravity(Gravity.CENTER_VERTICAL);
         heading.setOrientation(LinearLayout.HORIZONTAL);
@@ -493,7 +493,7 @@ public class MainActivity extends Activity {
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(6),dp(6),dp(6),dp(6));
-        bar.setBackground(shape(c[3],20,c[6]));
+        bar.setBackground(theme == 2 ? new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT) : shape(c[3],20,c[6]));
         bar.setFocusable(false);
         bar.setFocusableInTouchMode(false);
 
