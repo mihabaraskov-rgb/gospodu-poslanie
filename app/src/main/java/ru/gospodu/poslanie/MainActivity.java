@@ -491,12 +491,12 @@ public class MainActivity extends Activity {
         prayers.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         settings.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         prayers.setOnClickListener(v->{
-            if (selected) return;
+            if (!selected) return;
             pendingNavigationAnimation=false;
             showPrayerScreen();
         });
         settings.setOnClickListener(v->{
-            if (!selected) return;
+            if (selected) return;
             pendingNavigationAnimation=false;
             showSettingsScreen();
         });
