@@ -249,6 +249,11 @@ public class MainActivity extends Activity {
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
         prideThemeUnlocked = p.getBoolean("pride_theme_unlocked", false);
+        if (language == 5 && !prideThemeUnlocked) {
+            prideThemeUnlocked = true;
+            p.edit().putBoolean("pride_theme_unlocked", true).apply();
+        }
+        if (theme == 2 && !prideThemeUnlocked) theme = 0;
         textSizeChoice = p.getInt(TEXT_SIZE_KEY,1);
         textWidthChoice = p.getInt(TEXT_WIDTH_KEY,1);
         if (textWidthChoice < 0 || textWidthChoice >= textWidthNames.length) textWidthChoice = 1;
