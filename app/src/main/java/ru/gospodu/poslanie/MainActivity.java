@@ -26,6 +26,8 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.VideoView;
+import android.widget.ProgressBar;
+import android.widget.Toast;
 import android.net.Uri;
 
 import java.util.ArrayList;
@@ -311,6 +313,7 @@ public class MainActivity extends Activity {
     }
 
     private FrameLayout activeVideoOverlay;
+    private int introResetTapCount = 0;
 
     private void playFullscreenIntro(String fileName) {
         if (activeVideoOverlay != null) return;
@@ -319,14 +322,31 @@ public class MainActivity extends Activity {
         overlay.setBackgroundColor(Color.BLACK);
         overlay.setAlpha(0f);
         overlay.setClickable(true);
+
         VideoView video = new VideoView(this);
         video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/" + fileName));
         overlay.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+
+        LinearLayout loading = new LinearLayout(this);
+        loading.setOrientation(LinearLayout.VERTICAL);
+        loading.setGravity(Gravity.CENTER);
+        ProgressBar spinner = new ProgressBar(this);
+        loading.addView(spinner,new LinearLayout.LayoutParams(dp(48),dp(48)));
+        TextView loadingText = text("Загрузка видео…",16,Color.WHITE);
+        loadingText.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams loadingTextParams=new LinearLayout.LayoutParams(-2,-2);
+        loadingTextParams.topMargin=dp(14);
+        loading.addView(loadingText,loadingTextParams);
+        overlay.addView(loading,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+
         host.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
         activeVideoOverlay = overlay;
+        overlay.animate().alpha(1f).setDuration(180).start();
 
+        final boolean[] closing = {false};
         Runnable closeVideo = () -> {
-            if (activeVideoOverlay != overlay) return;
+            if (activeVideoOverlay != overlay || closing[0]) return;
+            closing[0]=true;
             overlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
                 video.stopPlayback();
                 host.removeView(overlay);
@@ -337,11 +357,13 @@ public class MainActivity extends Activity {
         overlay.setOnClickListener(v -> closeVideo.run());
         video.setOnCompletionListener(player -> closeVideo.run());
         video.setOnPreparedListener(player -> {
+            loading.setVisibility(View.GONE);
             video.start();
-            overlay.animate().alpha(1f).setDuration(220).start();
         });
         video.setOnErrorListener((player,what,extra) -> {
-            closeVideo.run();
+            loadingText.setText("Не удалось загрузить видео");
+            spinner.setVisibility(View.GONE);
+            overlay.postDelayed(closeVideo,1100);
             return true;
         });
     }
@@ -581,6 +603,18 @@ public class MainActivity extends Activity {
         Button widthButton=makeButton("Ширина текста: "+textWidthNames[textWidthChoice]+"  ·  Изменить",c[3],c[4]);
         LinearLayout.LayoutParams widthLp=new LinearLayout.LayoutParams(-1,-2); widthLp.topMargin=dp(12); page.addView(widthButton,widthLp);
         widthButton.setOnClickListener(v->chooseTextWidth());
+        Button introButton=makeButton("Вступление",c[3],c[4]);
+        LinearLayout.LayoutParams introLp=new LinearLayout.LayoutParams(-1,-2); introLp.topMargin=dp(12); page.addView(introButton,introLp);
+        introButton.setOnClickListener(v->{
+            introResetTapCount++;
+            if (introResetTapCount >= 10) {
+                introResetTapCount=0;
+                getSharedPreferences(PREFS,MODE_PRIVATE).edit().putBoolean("old_russian_intro_seen",false).apply();
+                Toast.makeText(this,"Пасхалка сброшена. Выберите исторический язык, чтобы снова увидеть вступление.",Toast.LENGTH_LONG).show();
+            } else {
+                Toast.makeText(this,"Ещё "+(10-introResetTapCount)+" нажатий",Toast.LENGTH_SHORT).show();
+            }
+        });
         addSpecialThanks(c);
         page.addView(new android.view.View(this),new LinearLayout.LayoutParams(1,0,1));
         page.addView(makeNavigation(true,c),new LinearLayout.LayoutParams(-1,-2)); setContentView(page);
