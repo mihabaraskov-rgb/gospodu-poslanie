@@ -4,6 +4,10 @@ import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.drawable.Drawable;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.Rect;
@@ -178,8 +182,29 @@ public class MainActivity extends Activity {
         return new int[]{0xFF11180F,0xFFE9E0C6,0xFFC8C0A5,0xFF45482E,0xFFE7DFC2,0xFFBDA66A,0xFF343B29};
     }
     private GradientDrawable prideSelection() {
-        return new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
             new int[]{0xFFE84A75,0xFFFF984E,0xFFFFD65A,0xFF65C98A,0xFF55A8E8,0xFF9A72D5});
+        d.setCornerRadius(dp(16));
+        return d;
+    }
+    private Drawable prideFlagBackground() {
+        final int[] stripes = {0xFFE40303,0xFFFF8C00,0xFFFFED00,0xFF008026,0xFF004DFF,0xFF750787};
+        return new Drawable() {
+            private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            @Override public void draw(Canvas canvas) {
+                android.graphics.Rect b = getBounds();
+                float stripeHeight = b.height() / 6f;
+                for (int i=0;i<stripes.length;i++) {
+                    paint.setColor(stripes[i]);
+                    paint.setAlpha(150);
+                    canvas.drawRect(b.left,b.top+i*stripeHeight,b.right,
+                        i==5?b.bottom:b.top+(i+1)*stripeHeight,paint);
+                }
+            }
+            @Override public void setAlpha(int alpha) {}
+            @Override public void setColorFilter(android.graphics.ColorFilter filter) {}
+            @Override public int getOpacity() { return PixelFormat.TRANSLUCENT; }
+        };
     }
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
     private GradientDrawable shape(int color, int radius, int stroke) {
@@ -250,10 +275,10 @@ public class MainActivity extends Activity {
     private void showPrayerScreen() {
         int[] c=palette();
         LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(pageSideMargins[textWidthChoice]),0,dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackgroundColor(c[0]);
+        page.setPadding(dp(pageSideMargins[textWidthChoice]),0,dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
         ScrollView scroll=new ScrollView(this);
         LinearLayout root=new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackgroundColor(c[0]);
+        root.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(28)); root.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
         scroll.setFillViewport(false);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOnScrollChangeListener((View v,int x,int y,int oldX,int oldY)->{ if (!restoringPrayerScreen) prayerScrollY=y; });
@@ -446,7 +471,7 @@ public class MainActivity extends Activity {
     }
     private void showSettingsScreen() {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
-        page.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackgroundColor(c[0]);
+        page.setPadding(dp(pageSideMargins[textWidthChoice]),dp(42),dp(pageSideMargins[textWidthChoice]),dp(12)); page.setBackground(theme == 2 ? prideFlagBackground() : new android.graphics.drawable.ColorDrawable(c[0]));
         TextView title=text(s(4),28,c[1]); title.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); title.setGravity(Gravity.CENTER); page.addView(title);
         Button lb=makeButton(s(5)+": "+languageNames[language]+"  ·  "+s(3),c[3],c[4]);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(-1,-2); lp.topMargin=dp(20); page.addView(lb,lp); lb.setOnClickListener(v->chooseLanguage(false));
