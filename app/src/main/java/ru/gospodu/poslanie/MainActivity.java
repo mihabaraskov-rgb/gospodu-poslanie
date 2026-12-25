@@ -26,10 +26,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.VideoView;
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.IOException;
+import android.net.Uri;
 
 import java.util.ArrayList;
 
@@ -308,39 +305,25 @@ public class MainActivity extends Activity {
     }
 
     private void playPrideIntro() {
-        try {
-            File videoFile = new File(getCacheDir(), "pride_intro.mp4");
-            if (!videoFile.exists() || videoFile.length() == 0) {
-                try (InputStream in = getAssets().open("pride_intro.mp4");
-                     FileOutputStream out = new FileOutputStream(videoFile)) {
-                    byte[] buffer = new byte[8192];
-                    int count;
-                    while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
-                }
-            }
-            VideoView video = new VideoView(this);
-            video.setVideoPath(videoFile.getAbsolutePath());
-            LinearLayout container = new LinearLayout(this);
-            container.setOrientation(LinearLayout.VERTICAL);
-            container.setPadding(dp(8),dp(8),dp(8),dp(8));
-            container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
-            AlertDialog dialog = new AlertDialog.Builder(this)
-                .setTitle("ЛГБТ-тема")
-                .setView(container)
-                .setPositiveButton("Закрыть",null)
-                .create();
-            dialog.setOnDismissListener(d -> video.stopPlayback());
-            dialog.show();
-            video.setOnPreparedListener(player -> video.start());
-            video.setOnErrorListener((player,what,extra)->{
-                new AlertDialog.Builder(this).setMessage("Не удалось воспроизвести видео.")
-                    .setPositiveButton("ОК",null).show();
-                return true;
-            });
-        } catch (IOException error) {
-            new AlertDialog.Builder(this).setMessage("Видео pride_intro.mp4 не найдено в ресурсах приложения.")
+        VideoView video = new VideoView(this);
+        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/pride_intro.mp4"));
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(8),dp(8),dp(8),dp(8));
+        container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle("ЛГБТ-тема")
+            .setView(container)
+            .setPositiveButton("Закрыть",null)
+            .create();
+        dialog.setOnDismissListener(d -> video.stopPlayback());
+        dialog.show();
+        video.setOnPreparedListener(player -> video.start());
+        video.setOnErrorListener((player,what,extra)->{
+            new AlertDialog.Builder(this).setMessage("Не удалось загрузить или воспроизвести видео. Проверьте подключение к интернету.")
                 .setPositiveButton("ОК",null).show();
-        }
+            return true;
+        });
     }
 
     private void showPrayerScreen() {
