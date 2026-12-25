@@ -269,10 +269,16 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle(dialogTitle)
             .setSingleChoiceItems(languageNames,language,(dialog,which)->{
                 language=which;
-                SharedPreferences.Editor editor=getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(LANG_KEY,language);
+                SharedPreferences prefs=getSharedPreferences(PREFS,MODE_PRIVATE);
+                boolean ancientLanguage = which >= 1 && which <= 4;
+                boolean showAncientIntro = ancientLanguage && !prefs.getBoolean("old_russian_intro_seen",false);
+                SharedPreferences.Editor editor=prefs.edit().putInt(LANG_KEY,language);
                 if (language == 5) { prideThemeUnlocked=true; editor.putBoolean("pride_theme_unlocked",true); }
+                if (showAncientIntro) editor.putBoolean("old_russian_intro_seen",true);
                 editor.apply();
-                dialog.dismiss(); showPrayerScreen();
+                dialog.dismiss();
+                showPrayerScreen();
+                if (showAncientIntro) playOldRussianIntro();
             }).setCancelable(!first).show();
     }
     private void chooseFont() {
@@ -313,6 +319,28 @@ public class MainActivity extends Activity {
         container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
         AlertDialog dialog = new AlertDialog.Builder(this)
             .setTitle("ЛГБТ-тема")
+            .setView(container)
+            .setPositiveButton("Закрыть",null)
+            .create();
+        dialog.setOnDismissListener(d -> video.stopPlayback());
+        dialog.show();
+        video.setOnPreparedListener(player -> video.start());
+        video.setOnErrorListener((player,what,extra)->{
+            new AlertDialog.Builder(this).setMessage("Не удалось загрузить или воспроизвести видео. Проверьте подключение к интернету.")
+                .setPositiveButton("ОК",null).show();
+            return true;
+        });
+    }
+
+    private void playOldRussianIntro() {
+        VideoView video = new VideoView(this);
+        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/old_russian_intro.mp4"));
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding(dp(8),dp(8),dp(8),dp(8));
+        container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
+        AlertDialog dialog = new AlertDialog.Builder(this)
+            .setTitle("Древнерусская пасхалка")
             .setView(container)
             .setPositiveButton("Закрыть",null)
             .create();
