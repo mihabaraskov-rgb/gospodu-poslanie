@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
         "Старославянский — глаголица", "Церковнославянский"
     };
     // Theme names and the app brand are product UI, not historical source text.
-    private final String[] themeNames = {"Монастырская", "Тёмная"};
+    private final String[] themeNames = {"Монастырская", "Тёмная", "Радужная (временно)"};
     private final String appTitle = "Господу Посланіе";
     private Typeface glagoliticTypeface;
 
@@ -174,7 +174,12 @@ public class MainActivity extends Activity {
 
     private int[] palette() {
         if (theme == 1) return new int[]{0xFF17191B,0xFFE8E1D2,0xFFB7A58A,0xFF25292D,0xFFF4EBDD,0xFFC5A66B,0xFF34383B};
+        if (theme == 2) return new int[]{0xFF211A2B,0xFFFFF0F7,0xFFD8B8D8,0xFF39243F,0xFFFFF4FA,0xFFFF83B8,0xFF80518B};
         return new int[]{0xFF11180F,0xFFE9E0C6,0xFFC8C0A5,0xFF45482E,0xFFE7DFC2,0xFFBDA66A,0xFF343B29};
+    }
+    private GradientDrawable prideSelection() {
+        return new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+            new int[]{0xFFE84A75,0xFFFF984E,0xFFFFD65A,0xFF65C98A,0xFF55A8E8,0xFF9A72D5});
     }
     private int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + 0.5f); }
     private GradientDrawable shape(int color, int radius, int stroke) {
@@ -489,16 +494,24 @@ public class MainActivity extends Activity {
         }
 
         // selected=true means the Settings screen is currently open.
-        prayers.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        settings.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        prayers.setBackground(!selected ? (theme == 2 ? prideSelection() : shape(c[5],16,0)) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        settings.setBackground(selected ? (theme == 2 ? prideSelection() : shape(c[5],16,0)) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        if (pendingNavigationAnimation) {
+            TextView active = selected ? settings : prayers;
+            active.setAlpha(0.35f);
+            active.setScaleY(0.86f);
+            active.animate().alpha(1f).scaleY(1f).setDuration(280)
+                .setInterpolator(new PathInterpolator(0.2f,0.7f,0.2f,1f)).start();
+            pendingNavigationAnimation = false;
+        }
         prayers.setOnClickListener(v->{
             if (!selected) return;
-            pendingNavigationAnimation=false;
+            pendingNavigationAnimation=true;
             showPrayerScreen();
         });
         settings.setOnClickListener(v->{
             if (selected) return;
-            pendingNavigationAnimation=false;
+            pendingNavigationAnimation=true;
             showSettingsScreen();
         });
 
