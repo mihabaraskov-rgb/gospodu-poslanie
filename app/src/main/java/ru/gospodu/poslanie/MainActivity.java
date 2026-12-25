@@ -310,48 +310,56 @@ public class MainActivity extends Activity {
         }).setNegativeButton(s(8),null).show();
     }
 
-    private void playPrideIntro() {
+    private FrameLayout activeVideoOverlay;
+
+    private void playFullscreenIntro(String fileName) {
+        if (activeVideoOverlay != null) return;
+        FrameLayout host = findViewById(android.R.id.content);
+        FrameLayout overlay = new FrameLayout(this);
+        overlay.setBackgroundColor(Color.BLACK);
+        overlay.setAlpha(0f);
+        overlay.setClickable(true);
         VideoView video = new VideoView(this);
-        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/pride_intro.mp4"));
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(dp(8),dp(8),dp(8),dp(8));
-        container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle("ЛГБТ-тема")
-            .setView(container)
-            .setPositiveButton("Закрыть",null)
-            .create();
-        dialog.setOnDismissListener(d -> video.stopPlayback());
-        dialog.show();
-        video.setOnPreparedListener(player -> video.start());
-        video.setOnErrorListener((player,what,extra)->{
-            new AlertDialog.Builder(this).setMessage("Не удалось загрузить или воспроизвести видео. Проверьте подключение к интернету.")
-                .setPositiveButton("ОК",null).show();
+        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/" + fileName));
+        overlay.addView(video,new FrameLayout.LayoutParams(-1,-1,Gravity.CENTER));
+        host.addView(overlay,new FrameLayout.LayoutParams(-1,-1));
+        activeVideoOverlay = overlay;
+
+        Runnable closeVideo = () -> {
+            if (activeVideoOverlay != overlay) return;
+            overlay.animate().alpha(0f).setDuration(220).withEndAction(() -> {
+                video.stopPlayback();
+                host.removeView(overlay);
+                activeVideoOverlay = null;
+                hideSystemBars();
+            }).start();
+        };
+        overlay.setOnClickListener(v -> closeVideo.run());
+        video.setOnCompletionListener(player -> closeVideo.run());
+        video.setOnPreparedListener(player -> {
+            video.start();
+            overlay.animate().alpha(1f).setDuration(220).start();
+        });
+        video.setOnErrorListener((player,what,extra) -> {
+            closeVideo.run();
             return true;
         });
     }
 
+    private void playPrideIntro() {
+        playFullscreenIntro("pride_intro.mp4");
+    }
+
     private void playOldRussianIntro() {
-        VideoView video = new VideoView(this);
-        video.setVideoURI(Uri.parse("https://raw.githubusercontent.com/mihabaraskov-rgb/gospodu-poslanie/main/old_russian_intro.mp4"));
-        LinearLayout container = new LinearLayout(this);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(dp(8),dp(8),dp(8),dp(8));
-        container.addView(video,new LinearLayout.LayoutParams(-1,dp(230)));
-        AlertDialog dialog = new AlertDialog.Builder(this)
-            .setTitle("Древнерусская пасхалка")
-            .setView(container)
-            .setPositiveButton("Закрыть",null)
-            .create();
-        dialog.setOnDismissListener(d -> video.stopPlayback());
-        dialog.show();
-        video.setOnPreparedListener(player -> video.start());
-        video.setOnErrorListener((player,what,extra)->{
-            new AlertDialog.Builder(this).setMessage("Не удалось загрузить или воспроизвести видео. Проверьте подключение к интернету.")
-                .setPositiveButton("ОК",null).show();
-            return true;
-        });
+        playFullscreenIntro("old_russian_intro.mp4");
+    }
+
+    @Override public void onBackPressed() {
+        if (activeVideoOverlay != null) {
+            activeVideoOverlay.performClick();
+            return;
+        }
+        super.onBackPressed();
     }
 
     private void showPrayerScreen() {
