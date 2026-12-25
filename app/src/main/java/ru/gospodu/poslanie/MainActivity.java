@@ -50,10 +50,11 @@ public class MainActivity extends Activity {
 
     private final String[] languageNames = {
         "Русский", "Дореформенный русский", "Старославянский — кириллица",
-        "Старославянский — глаголица", "Церковнославянский"
+        "Старославянский — глаголица", "Церковнославянский", "Українська"
     };
     // Theme names and the app brand are product UI, not historical source text.
     private final String[] themeNames = {"Монастырская", "Тёмная", "ЛГБТ (временно)"};
+    private boolean prideThemeUnlocked = false;
     private final String appTitle = "Господу Посланіе";
     private Typeface glagoliticTypeface;
 
@@ -103,7 +104,12 @@ public class MainActivity extends Activity {
          "Тема", "Изменити", "Наставленія", "Языкъ молитвъ", "Начертаніе", "Молитвы",
          "Отмѣна", "Изберите языкъ молитвъ", "Цвѣтовая тема", "Начертаніе приложенія",
          "Провѣренный текстъ для сего раздѣла пока не внесенъ.",
-         "Источникъ", "Особая благодарность"}
+         "Источникъ", "Особая благодарность"},
+        {"Молитовник", "Мир вам! Тут зібрані молитви з традиційних молитовних текстів.",
+         "Тема", "Змінити", "Налаштування", "Мова молитов", "Шрифт", "Молитви",
+         "Скасувати", "Оберіть мову молитов", "Кольорова тема", "Шрифт застосунку",
+         "Перевірений текст для цього історичного розділу ще не додано.",
+         "Джерело", "Особлива подяка"}
     };
 
     // Editorial navigation labels, not manuscript transcriptions.
@@ -112,7 +118,8 @@ public class MainActivity extends Activity {
         {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псаломъ покаянія", "Символъ вѣры", "Молитва Богородицѣ", "Іисусова молитва", "Молитва предъ трапезою", "Дополнительные тексты"},
         {"Молитва Господня", "Азбучная молитва", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
         {"Молитва Господня", "Молитва мытаря", "Молитва Святому Духу", "Трисвятое", "Псалом покаяния", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
-        {"Молитва Господня", "Молитва мытаря", "Молитва ко Святому Духу", "Трисвятое", "Псалом покаянный", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"}
+        {"Молитва Господня", "Молитва мытаря", "Молитва ко Святому Духу", "Трисвятое", "Псалом покаянный", "Символ веры", "Молитва Богородице", "Иисусова молитва", "Молитва перед трапезой", "Дополнительные тексты"},
+        {"Молитва Господня", "Молитва митаря", "Молитва Святому Духові", "Трисвяте", "Псалом покаяння", "Символ віри", "Молитва Богородиці", "Ісусова молитва", "Молитва перед трапезою", "Додаткові тексти"}
     };
 
     private static class Prayer {
@@ -122,10 +129,10 @@ public class MainActivity extends Activity {
         }
     }
 
-    private final ArrayList<Prayer>[] prayerData = new ArrayList[5];
+    private final ArrayList<Prayer>[] prayerData = new ArrayList[6];
 
     private void preparePrayerData() {
-        for (int i = 0; i < 5; i++) prayerData[i] = new ArrayList<>();
+        for (int i = 0; i < 6; i++) prayerData[i] = new ArrayList<>();
         String source = "Традиционный православный молитвослов; текст сверяется с дореволюционными изданиями.";
         prayerData[0].add(new Prayer("Отче наш", "Отче наш, сущий на небесах! да святится имя Твоё; да приидет Царствие Твоё; да будет воля Твоя и на земле, как на небе. Хлеб наш насущный дай нам на сей день; и прости нам долги наши, как и мы прощаем должникам нашим; и не введи нас в искушение, но избавь нас от лукавого. Ибо Твоё есть Царство и сила и слава во веки. Аминь.", source));
         prayerData[0].add(new Prayer("Молитва мытаря", "Боже, будь милостив ко мне, грешному.", "Евангелие от Луки 18:13."));
@@ -174,6 +181,17 @@ public class MainActivity extends Activity {
         prayerData[4].add(new Prayer("Іисусова молитва", "Господи Іисусе Христе, Сыне Божій, помилуй мя грѣшнаго.", csSource));
         prayerData[4].add(new Prayer("Молитва предъ трапезою", "Очи всѣхъ на Тя уповаютъ, Господи, и Ты даеши имъ пищу во благовременіи. Отверзаеши Ты руку Твою, и исполняеши всяко животно благоволенія.", "Пс. 144:15–16; церковнославянский Псалтирь."));
         prayerData[4].add(new Prayer("Молитва ко Пресвятѣй Троицѣ", "Пресвятая Троице, помилуй насъ; Господи, очисти грѣхи наша; Владыко, прости беззаконія наша; Святый, посѣти и исцѣли немощи наша, имене Твоего ради. Господи, помилуй. (Трижды.)", csSource));
+
+        prayerData[5].add(new Prayer("Отче наш", "Отче наш, що єси на небесах! Нехай святиться Ім’я Твоє, нехай прийде Царство Твоє, нехай буде воля Твоя, як на небі, так і на землі. Хліб наш щоденний дай нам сьогодні. І прости нам провини наші, як і ми прощаємо винуватцям нашим. І не введи нас у спокусу, але визволи нас від злого. Бо Твоє є Царство, і сила, і слава навіки. Амінь.", "Традиційний український переклад молитви Господньої; формулювання можуть відрізнятися в церковних виданнях."));
+        prayerData[5].add(new Prayer("Молитва митаря", "Боже, будь милостивий до мене, грішного.", "Євангеліє від Луки 18:13; український переклад."));
+        prayerData[5].add(new Prayer("Царю Небесний", "Царю Небесний, Утішителю, Душе істини, що всюди єси і все наповнюєш, Скарбе благ і Подателю життя, прийди і вселися в нас, і очисти нас від усякої скверни, і спаси, Благий, душі наші.", "Традиційна молитва до Святого Духа; український переклад."));
+        prayerData[5].add(new Prayer("Трисвяте", "Святий Боже, Святий Кріпкий, Святий Безсмертний, помилуй нас. (Тричі.)", "Традиційний богослужбовий текст українською."));
+        prayerData[5].add(new Prayer("Псалом покаяння", "Помилуй мене, Боже, з великої милості Твоєї і з великого милосердя Твого очисти беззаконня моє.", "Псалом 50:3; український переклад."));
+        prayerData[5].add(new Prayer("Символ віри", "Вірую в єдиного Бога Отця, Вседержителя, Творця неба і землі, всього видимого й невидимого. І в єдиного Господа Ісуса Христа, Сина Божого, Єдинородного, від Отця народженого перед усіма віками.", "Початок Нікейсько-Царгородського Символу віри; український переклад."));
+        prayerData[5].add(new Prayer("Богородице Діво", "Богородице Діво, радуйся, Благодатна Маріє, Господь з Тобою; благословенна Ти між жінками, і благословенний плід лона Твого, бо Ти породила Спасителя душ наших.", "Традиційна молитва до Богородиці; український переклад."));
+        prayerData[5].add(new Prayer("Ісусова молитва", "Господи Ісусе Христе, Сину Божий, помилуй мене, грішного.", "Традиційна Ісусова молитва українською."));
+        prayerData[5].add(new Prayer("Молитва перед трапезою", "Очі всіх уповають на Тебе, Господи, і Ти даєш їм поживу своєчасно. Ти відкриваєш руку Твою і насичуєш усе живе благоволінням.", "Псалом 144:15–16; український переклад."));
+        prayerData[5].add(new Prayer("Молитва після трапези", "Дякуємо Тобі, Христе Боже наш, що Ти наситив нас земними Твоїми благами; не позбав нас і Небесного Твого Царства, але, як посеред учнів Твоїх прийшов Ти, Спасителю, мир даючи їм, прийди до нас і спаси нас.", "Традиційна подячна молитва після трапези; український переклад."));
     }
 
     private int[] palette() {
@@ -230,6 +248,7 @@ public class MainActivity extends Activity {
         super.onCreate(state); hideSystemBars(); preparePrayerData();
         SharedPreferences p = getSharedPreferences(PREFS, MODE_PRIVATE);
         language = p.getInt(LANG_KEY,-1); theme = p.getInt(THEME_KEY,0); font = p.getInt(FONT_KEY,0);
+        prideThemeUnlocked = p.getBoolean("pride_theme_unlocked", false);
         textSizeChoice = p.getInt(TEXT_SIZE_KEY,1);
         textWidthChoice = p.getInt(TEXT_WIDTH_KEY,1);
         if (textWidthChoice < 0 || textWidthChoice >= textWidthNames.length) textWidthChoice = 1;
@@ -243,7 +262,10 @@ public class MainActivity extends Activity {
         String dialogTitle = first ? "Выберите язык молитв" : s(5);
         new AlertDialog.Builder(this).setTitle(dialogTitle)
             .setSingleChoiceItems(languageNames,language,(dialog,which)->{
-                language=which; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(LANG_KEY,language).apply();
+                language=which;
+                SharedPreferences.Editor editor=getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(LANG_KEY,language);
+                if (language == 5) { prideThemeUnlocked=true; editor.putBoolean("pride_theme_unlocked",true); }
+                editor.apply();
                 dialog.dismiss(); showPrayerScreen();
             }).setCancelable(!first).show();
     }
@@ -267,7 +289,9 @@ public class MainActivity extends Activity {
     }
 
     private void chooseTheme() {
-        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(themeNames,theme,(d,w)->{
+        String[] availableThemes = prideThemeUnlocked ? themeNames : new String[]{themeNames[0],themeNames[1]};
+        int selectedTheme = theme < availableThemes.length ? theme : 0;
+        new AlertDialog.Builder(this).setTitle(s(10)).setSingleChoiceItems(availableThemes,selectedTheme,(d,w)->{
             theme=w; getSharedPreferences(PREFS,MODE_PRIVATE).edit().putInt(THEME_KEY,theme).apply(); d.dismiss(); showPrayerScreen();
         }).setNegativeButton(s(8),null).show();
     }
@@ -388,7 +412,7 @@ public class MainActivity extends Activity {
         heading.setOrientation(LinearLayout.HORIZONTAL);
         heading.setMinimumHeight(dp(62));
         heading.setPadding(dp(16),dp(8),dp(16),dp(8));
-        heading.setBackgroundColor(Color.TRANSPARENT);
+        heading.setBackground(shape(0xC0181820,18,0));
         TextView arrow = text("›",27,c[1]);
         arrow.setGravity(Gravity.CENTER);
         arrow.setRotation(expanded[index] ? 90f : 0f);
