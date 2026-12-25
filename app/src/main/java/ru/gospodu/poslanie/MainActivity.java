@@ -324,7 +324,7 @@ public class MainActivity extends Activity {
                 if (w<=0 || h<=headerBottom) continue;
                 setRoundedRevealClip(section,headerBottom);
                 ValueAnimator reveal=ValueAnimator.ofInt(headerBottom,h);
-                reveal.setDuration(440);
+                reveal.setDuration(700);
                 reveal.setStartDelay(order[0]++ * 25L);
                 reveal.setInterpolator(new PathInterpolator(0.22f,0.68f,0.18f,1f));
                 reveal.addUpdateListener(a->setRoundedRevealClip(section,(int)a.getAnimatedValue()));
@@ -488,8 +488,9 @@ public class MainActivity extends Activity {
             settings.setDefaultFocusHighlightEnabled(false);
         }
 
-        prayers.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
-        settings.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        // selected=true means the Settings screen is currently open.
+        prayers.setBackground(!selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        settings.setBackground(selected ? shape(c[5],16,0) : new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         prayers.setOnClickListener(v->{
             if (!selected) return;
             pendingNavigationAnimation=false;
