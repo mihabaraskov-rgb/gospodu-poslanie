@@ -642,7 +642,18 @@ public class MainActivity extends Activity {
         TextView heading=text((specialThanksExpanded?"⌄  ":"›  ")+s(14),22,c[1]);
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
-        if(specialThanksExpanded) section.addView(text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: Огрызок.\nПопавшие по блату:\n\nКакой то мужик, случайно попал, я его даже не знаю:\nСтепаныч",16,c[4]));
+        if(specialThanksExpanded) {
+            section.addView(text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: Огрызок.\nПопавшие по блату:\n\nКакой то мужик, случайно попал, я его даже не знаю:",16,c[4]));
+            TextView stepanych=text("Степаныч",16,c[4]);
+            stepanych.setOnClickListener(v->{
+                introResetTapCount++;
+                if(introResetTapCount>=10) {
+                    introResetTapCount=0;
+                    playFullscreenIntro("extra_intro.mp4");
+                }
+            });
+            section.addView(stepanych);
+        }
     }
     private void showSettingsScreen() {
         int[] c=palette(); LinearLayout page=new LinearLayout(this); page.setOrientation(LinearLayout.VERTICAL);
