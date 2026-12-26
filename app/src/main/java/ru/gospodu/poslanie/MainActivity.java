@@ -644,18 +644,28 @@ public class MainActivity extends Activity {
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
         if(specialThanksExpanded) {
-            TextView thanksText=text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: ",16,c[4]);
-            section.addView(thanksText);
-            TextView ogr=text("Огрызок.",16,c[4]);
-            ogr.setOnClickListener(v->{
-                introResetTapCount++;
-                if(introResetTapCount>=10) {
-                    introResetTapCount=0;
-                    playFullscreenIntro("ogryzok_intro.mp4");
+            String thanks = "Кодер: Чат ЖПТ.\\nГлавный дед который ничего не делал: Огрызок.\\nПопавшие по блату:\\n\\nКакой то мужик, случайно попал, я его даже не знаю:\\nСтепаныч";
+            android.text.SpannableString styled = new android.text.SpannableString(thanks);
+            int ogrStart = thanks.indexOf("Огрызок.");
+            int ogrEnd = ogrStart + "Огрызок.".length();
+            styled.setSpan(new android.text.style.ClickableSpan() {
+                @Override public void onClick(View widget) {
+                    introResetTapCount++;
+                    if(introResetTapCount>=10) {
+                        introResetTapCount=0;
+                        playFullscreenIntro("ogryzok_intro.mp4");
+                    }
                 }
-            });
-            section.addView(ogr);
-            section.addView(text("\\nПопавшие по блату:\\n\\nКакой то мужик, случайно попал, я его даже не знаю:\\nСтепаныч",16,c[4]));
+                @Override public void updateDrawState(android.text.TextPaint ds) {
+                    ds.setColor(c[4]);
+                    ds.setUnderlineText(false);
+                }
+            }, ogrStart, ogrEnd, android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            TextView thanksView=text("",16,c[4]);
+            thanksView.setText(styled);
+            thanksView.setMovementMethod(android.text.method.LinkMovementMethod.getInstance());
+            thanksView.setHighlightColor(Color.TRANSPARENT);
+            section.addView(thanksView);
         }
     }
     private void showSettingsScreen() {
