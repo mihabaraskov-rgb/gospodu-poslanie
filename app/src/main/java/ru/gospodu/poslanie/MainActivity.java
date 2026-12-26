@@ -279,6 +279,7 @@ public class MainActivity extends Activity {
                 SharedPreferences prefs=getSharedPreferences(PREFS,MODE_PRIVATE);
                 boolean ancientLanguage = which >= 1 && which <= 4;
                 boolean showAncientIntro = ancientLanguage && !prefs.getBoolean("old_russian_intro_seen",false);
+                boolean showUkrainianIntro = which == 5;
                 SharedPreferences.Editor editor=prefs.edit().putInt(LANG_KEY,language);
                 if (language == 5) { prideThemeUnlocked=true; editor.putBoolean("pride_theme_unlocked",true); }
                 if (showAncientIntro) editor.putBoolean("old_russian_intro_seen",true);
@@ -286,6 +287,7 @@ public class MainActivity extends Activity {
                 dialog.dismiss();
                 showPrayerScreen();
                 if (showAncientIntro) playOldRussianIntro();
+                else if (showUkrainianIntro) playFullscreenIntro("ukrainian_intro.mp4");
             }).setCancelable(!first).show();
     }
     private void chooseFont() {
@@ -410,7 +412,6 @@ public class MainActivity extends Activity {
                 hideSystemBars();
             }).start();
         };
-        overlay.setOnClickListener(v -> closeVideo.run());
         video.setOnCompletionListener(player -> closeVideo.run());
         video.setOnPreparedListener(player -> {
             loading.setVisibility(View.GONE);
@@ -643,16 +644,18 @@ public class MainActivity extends Activity {
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
         if(specialThanksExpanded) {
-            section.addView(text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: Огрызок.\nПопавшие по блату:\n\nКакой то мужик, случайно попал, я его даже не знаю:",16,c[4]));
-            TextView stepanych=text("Степаныч",16,c[4]);
-            stepanych.setOnClickListener(v->{
+            TextView thanksText=text("Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: ",16,c[4]);
+            section.addView(thanksText);
+            TextView ogr=text("Огрызок.",16,c[4]);
+            ogr.setOnClickListener(v->{
                 introResetTapCount++;
                 if(introResetTapCount>=10) {
                     introResetTapCount=0;
-                    playFullscreenIntro("extra_intro.mp4");
+                    playFullscreenIntro("ogryzok_intro.mp4");
                 }
             });
-            section.addView(stepanych);
+            section.addView(ogr);
+            section.addView(text("\\nПопавшие по блату:\\n\\nКакой то мужик, случайно попал, я его даже не знаю:\\nСтепаныч",16,c[4]));
         }
     }
     private void showSettingsScreen() {
