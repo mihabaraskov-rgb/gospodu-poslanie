@@ -644,7 +644,7 @@ public class MainActivity extends Activity {
         heading.setTypeface(Typeface.create(fontFamilies[font],Typeface.BOLD)); heading.setOnClickListener(v->{specialThanksExpanded=!specialThanksExpanded;showSettingsScreen();});
         section.addView(heading);
         if(specialThanksExpanded) {
-            String thanks = "Кодер: Чат ЖПТ.\\nГлавный дед который ничего не делал: Огрызок.\\nПопавшие по блату:\\n\\nКакой то мужик, случайно попал, я его даже не знаю:\\nСтепаныч";
+            String thanks = "Кодер: Чат ЖПТ.\nГлавный дед который ничего не делал: Огрызок.\nПопавшие по блату:\n\nКакой то мужик, случайно попал, я его даже не знаю:\nСтепаныч";
             android.text.SpannableString styled = new android.text.SpannableString(thanks);
             int ogrStart = thanks.indexOf("Огрызок.");
             int ogrEnd = ogrStart + "Огрызок.".length();
